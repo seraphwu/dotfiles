@@ -36,7 +36,10 @@ Modified from [Amo Wu does dotfiles](https://github.com/amowu/dotfiles) & [Holma
   │       └── ...
   ├── windows/            # [Win] Windows 專屬設定
   │   ├── install.ps1     # [Win] 自動安裝腳本 (含 Docker/Scoop)
+  │   ├── my-p10k.omp.json # [Win] Oh My Posh 提示字元主題（與 Mac p10k 統一）
   │   └── scoopfile.json  # [Win] 軟體清單
+  ├── p10k/               # [Mac] Powerlevel10k 提示字元設定
+  │   └── p10k.zsh.symlink
   ├── script/             # [Mac] 安裝腳本
   │   ├── bootstrap       # [Mac] 初始化與 Symlink
   │   └── install         # [Mac] 軟體安裝 (Brewfile + Fonts)
@@ -159,6 +162,23 @@ docker-compose up -d
 - **Windows**: 執行 `.\scripts\backup.ps1` (備份至 OneDrive)。
 - **macOS**: 執行 `./scripts/backup.sh` (備份至 iCloud/OneDrive)。
 - **備份內容**: SQL Dump, Workflows, Credentials, .env。
+
+---
+
+## 🎨 終端機提示字元設定（Powerlevel10k / Oh My Posh）
+
+macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採用一致的視覺與互動設計：
+
+- **版面配置**：保留 Powerline 色塊，採「**全放左側雙行**」並將**右側完全清空**，避免分屏擠壓與複製輸出干擾。
+- **第 1 行核心**：`OS 圖示` → `時間 (HH:MM:SS)` → `帳號（非預設帳號才顯示）` → `工作目錄` → `Git 狀態`。
+- **第 1 行環境（按需顯示，平常隱形）**：
+  - 語言：`Python (venv / pyenv)`、`Node.js`、`Go`、`Ruby (rbenv)`（Windows 另支援 `Bun`）。
+  - 雲端／基礎設施：`Terraform`、`AWS`、`GCP (gcloud)`、`Docker Context`。
+- **第 1 行執行回饋（按需顯示）**：背景工作、`指令耗時 (>3 秒)`、`失敗狀態碼（僅錯誤時顯示）`。
+- **第 2 行與瞬態收合**：打字時只顯示乾淨的 `❯`（成功綠／失敗紅）；按下 Enter 後歷史列自動收合成 `HH:MM:SS ❯ 指令`。
+- **即時重載**：
+  - **macOS**：`source ~/.p10k.zsh`
+  - **Windows**：`reload-profile`
 
 ---
 

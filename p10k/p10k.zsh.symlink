@@ -1,20 +1,239 @@
-# Powerlevel10k Configuration
-# ----------------------------------------------
-# 顯示 Icon
-typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=''
+# Powerlevel10k 設定檔
+# 風格：Powerline 色塊、全放左側雙行、右側清空、瞬態收合保留時間 (HH:MM:SS)
+# ------------------------------------------------------------------------------
 
-# 使用 nerd font 時可以顯示更多 icon。詳情請參考 powerlevel9k wiki 
-POWERLEVEL10K_MODE='nerdfont-complete'
+# 暫存並重設選項，避免外部 zsh 設定影響載入
+'builtin' 'local' '-a' 'p10k_config_opts'
+[[ ! -o 'aliases'         ]] || p10k_config_opts+=('aliases')
+[[ ! -o 'sh_glob'         ]] || p10k_config_opts+=('sh_glob')
+[[ ! -o 'no_brace_expand' ]] || p10k_config_opts+=('no_brace_expand')
+'builtin' 'setopt' 'no_aliases' 'no_sh_glob' 'brace_expand'
 
-# 左側
-# POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon context dir dir_writable vcs vi_mode)
-#typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon context dir dir_writable vcs vi_mode)
-typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(os_icon context dir dir_writable vcs)
-# 右側
-typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(status background_jobs history ram load time)
+() {
+  emulate -L zsh -o extended_glob
 
-# 若當前登入的帳號為你的帳號 seraphwu，就不用特別顯示出來
-typeset -g DEFAULT_USER="seraphwu"
+  # 清除舊的 POWERLEVEL9K 設定，確保重新載入時乾淨無殘留
+  unset -m '(POWERLEVEL9K_*|DEFAULT_USER)~POWERLEVEL9K_GITSTATUS_DIR'
 
-# Uncomment the following line to disable configuration wizard
-typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+  # 使用 Nerd Font 圖示（修正原設定 POWERLEVEL10K_MODE 變數名稱）
+  typeset -g POWERLEVEL9K_MODE='nerdfont-complete'
+
+  # 關閉互動設定精靈
+  typeset -g POWERLEVEL9K_DISABLE_CONFIGURATION_WIZARD=true
+
+  # 若當前登入帳號為預設帳號，不額外顯示 context
+  typeset -g DEFAULT_USER='seraphwu'
+
+  # ----------------------------------------------------------------------------
+  # 提示字元版面配置（全放左側雙行，右側完全清空）
+  # ----------------------------------------------------------------------------
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_ELEMENTS=(
+    # =========================[ 第 1 行：定位 → 環境 → 狀態 ]=========================
+    os_icon                 # 作業系統圖示
+    time                    # 當前時間 (HH:MM:SS)
+    context                 # 非預設帳號或 SSH 連線時顯示
+    dir                     # 目前工作目錄
+    dir_writable            # 唯讀目錄提示
+    vcs                     # Git 分支與狀態
+    # --- 開發語言環境（按需顯示，僅於專案目錄或虛擬環境中出現） ---
+    virtualenv              # Python venv
+    pyenv                   # Python 版本
+    node_version            # Node.js 版本
+    go_version              # Go 版本
+    rbenv                   # Ruby 版本
+    # --- 雲端與基礎設施環境（按需顯示，平常完全隱形） ---
+    terraform               # Terraform 工作區
+    aws                     # AWS 設定檔（輸入相關指令時出現）
+    gcloud                  # GCP 專案（輸入相關指令時出現）
+    docker_context          # 非預設 Docker Context 時顯示
+    # --- 指令執行回饋（按需顯示，平常完全隱形） ---
+    background_jobs         # 背景工作數量
+    command_execution_time  # 上一指令耗時（超過 3 秒顯示）
+    status                  # 上一指令錯誤碼（僅失敗時顯示）
+    # =========================[ 第 2 行：輸入區 ]=========================
+    newline                 # 換行
+    transient_time          # 瞬態收合專用時間（打字時隱藏，送出後顯示）
+    prompt_char             # 輸入提示符號 ❯
+  )
+
+  # 清空右側提示字元，避免分屏擠壓與複製干擾
+  typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=()
+
+  # 每次提示字元前留一行空白，視覺更清爽
+  typeset -g POWERLEVEL9K_PROMPT_ADD_NEWLINE=true
+
+  # Powerline 色塊分隔符號設定
+  typeset -g POWERLEVEL9K_LEFT_SEGMENT_SEPARATOR='\uE0B0'
+  typeset -g POWERLEVEL9K_LEFT_SUBSEGMENT_SEPARATOR=' '
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_FIRST_SEGMENT_START_SYMBOL=''
+  typeset -g POWERLEVEL9K_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL='\uE0B0'
+
+  # ----------------------------------------------------------------------------
+  # 第 1 行：核心定位色塊配色（與 Windows Oh My Posh 統一）
+  # ----------------------------------------------------------------------------
+  # OS 圖示：白底黑字
+  typeset -g POWERLEVEL9K_OS_ICON_CONTENT_EXPANSION=''
+  typeset -g POWERLEVEL9K_OS_ICON_BACKGROUND=255
+  typeset -g POWERLEVEL9K_OS_ICON_FOREGROUND=0
+
+  # 時間（置於 OS 後面）：深灰底白字，格式 HH:MM:SS，按下 Enter 時更新時間
+  typeset -g POWERLEVEL9K_TIME_FORMAT='%D{%H:%M:%S}'
+  typeset -g POWERLEVEL9K_TIME_UPDATE_ON_COMMAND=true
+  typeset -g POWERLEVEL9K_TIME_BACKGROUND=237
+  typeset -g POWERLEVEL9K_TIME_FOREGROUND=255
+  typeset -g POWERLEVEL9K_TIME_VISUAL_IDENTIFIER_EXPANSION=''
+
+  # Context（僅非本機預設帳號或 SSH 顯示）
+  typeset -g POWERLEVEL9K_CONTEXT_BACKGROUND=236
+  typeset -g POWERLEVEL9K_CONTEXT_FOREGROUND=255
+  typeset -g POWERLEVEL9K_CONTEXT_{DEFAULT,SUDO}_CONTENT_EXPANSION=
+
+  # 目前目錄：藍底白字
+  typeset -g POWERLEVEL9K_DIR_BACKGROUND=25
+  typeset -g POWERLEVEL9K_DIR_FOREGROUND=255
+  typeset -g POWERLEVEL9K_SHORTEN_STRATEGY=truncate_to_unique
+  typeset -g POWERLEVEL9K_SHORTEN_DELIMITER=
+
+  # Git (vcs)：乾淨為淺綠底深字，有變更為黃底黑字
+  typeset -g POWERLEVEL9K_VCS_CLEAN_BACKGROUND=120
+  typeset -g POWERLEVEL9K_VCS_CLEAN_FOREGROUND=0
+  typeset -g POWERLEVEL9K_VCS_MODIFIED_BACKGROUND=220
+  typeset -g POWERLEVEL9K_VCS_MODIFIED_FOREGROUND=0
+  typeset -g POWERLEVEL9K_VCS_UNTRACKED_BACKGROUND=220
+  typeset -g POWERLEVEL9K_VCS_UNTRACKED_FOREGROUND=0
+  typeset -g POWERLEVEL9K_VCS_CONFLICTED_BACKGROUND=196
+  typeset -g POWERLEVEL9K_VCS_CONFLICTED_FOREGROUND=255
+
+  # ----------------------------------------------------------------------------
+  # 開發語言環境（全部按需顯示）
+  # ----------------------------------------------------------------------------
+  # Python virtualenv
+  typeset -g POWERLEVEL9K_VIRTUALENV_BACKGROUND=31
+  typeset -g POWERLEVEL9K_VIRTUALENV_FOREGROUND=255
+  typeset -g POWERLEVEL9K_VIRTUALENV_SHOW_PYTHON_VERSION=true
+
+  # Pyenv（僅在專案指定版本或非系統預設時顯示）
+  typeset -g POWERLEVEL9K_PYENV_BACKGROUND=31
+  typeset -g POWERLEVEL9K_PYENV_FOREGROUND=255
+  typeset -g POWERLEVEL9K_PYENV_PROMPT_ALWAYS_SHOW=false
+  typeset -g POWERLEVEL9K_PYENV_SHOW_SYSTEM=false
+
+  # Node.js（僅在 Node 專案目錄內顯示）
+  typeset -g POWERLEVEL9K_NODE_VERSION_BACKGROUND=28
+  typeset -g POWERLEVEL9K_NODE_VERSION_FOREGROUND=255
+  typeset -g POWERLEVEL9K_NODE_VERSION_PROJECT_ONLY=true
+
+  # Go（僅在 Go 專案目錄內顯示）
+  typeset -g POWERLEVEL9K_GO_VERSION_BACKGROUND=38
+  typeset -g POWERLEVEL9K_GO_VERSION_FOREGROUND=0
+  typeset -g POWERLEVEL9K_GO_VERSION_PROJECT_ONLY=true
+
+  # Ruby rbenv（僅在專案指定版本或非系統預設時顯示）
+  typeset -g POWERLEVEL9K_RBENV_BACKGROUND=125
+  typeset -g POWERLEVEL9K_RBENV_FOREGROUND=255
+  typeset -g POWERLEVEL9K_RBENV_PROMPT_ALWAYS_SHOW=false
+  typeset -g POWERLEVEL9K_RBENV_SHOW_SYSTEM=false
+
+  # ----------------------------------------------------------------------------
+  # 雲端與基礎設施環境（按需顯示，避免平時佔位）
+  # ----------------------------------------------------------------------------
+  # Terraform（僅在目錄或上層含 .tf/.tfvars 時顯示）
+  typeset -g POWERLEVEL9K_TERRAFORM_BACKGROUND=98
+  typeset -g POWERLEVEL9K_TERRAFORM_FOREGROUND=255
+  typeset -g POWERLEVEL9K_TERRAFORM_SHOW_DEFAULT=true
+  typeset -g POWERLEVEL9K_TERRAFORM_SHOW_ON_UPGLOB='*.tf|*.tfvars'
+
+  # AWS（輸入相關指令時自動出現）
+  typeset -g POWERLEVEL9K_AWS_BACKGROUND=208
+  typeset -g POWERLEVEL9K_AWS_FOREGROUND=0
+  typeset -g POWERLEVEL9K_AWS_SHOW_ON_COMMAND='aws|awless|cdk|terraform|pulumi|terragrunt'
+
+  # GCP gcloud（輸入相關指令時自動出現）
+  typeset -g POWERLEVEL9K_GCLOUD_BACKGROUND=33
+  typeset -g POWERLEVEL9K_GCLOUD_FOREGROUND=255
+  typeset -g POWERLEVEL9K_GCLOUD_SHOW_ON_COMMAND='gcloud|gcs|gsutil|bq'
+
+  # Docker Context（非預設 context 才顯示）
+  typeset -g POWERLEVEL9K_DOCKER_CONTEXT_BACKGROUND=32
+  typeset -g POWERLEVEL9K_DOCKER_CONTEXT_FOREGROUND=255
+  typeset -g POWERLEVEL9K_DOCKER_CONTEXT_SHOW_DEFAULT=false
+
+  # ----------------------------------------------------------------------------
+  # 執行回饋（全部按需顯示）
+  # ----------------------------------------------------------------------------
+  # 背景工作
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_BACKGROUND=185
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_FOREGROUND=0
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_VERBOSE=true
+
+  # 指令執行耗時（超過 3 秒才顯示）
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_THRESHOLD=3
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_PRECISION=0
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_BACKGROUND=179
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND=0
+
+  # 指令結束狀態（成功時隱藏，僅失敗時顯示紅叉與錯誤碼）
+  typeset -g POWERLEVEL9K_STATUS_EXTENDED_STATES=true
+  typeset -g POWERLEVEL9K_STATUS_OK=false
+  typeset -g POWERLEVEL9K_STATUS_OK_PIPE=false
+  typeset -g POWERLEVEL9K_STATUS_ERROR=true
+  typeset -g POWERLEVEL9K_STATUS_ERROR_SIGNAL=true
+  typeset -g POWERLEVEL9K_STATUS_ERROR_PIPE=true
+  typeset -g POWERLEVEL9K_STATUS_ERROR_BACKGROUND=160
+  typeset -g POWERLEVEL9K_STATUS_ERROR_FOREGROUND=255
+  typeset -g POWERLEVEL9K_STATUS_ERROR_SIGNAL_BACKGROUND=160
+  typeset -g POWERLEVEL9K_STATUS_ERROR_SIGNAL_FOREGROUND=255
+  typeset -g POWERLEVEL9K_STATUS_ERROR_PIPE_BACKGROUND=160
+  typeset -g POWERLEVEL9K_STATUS_ERROR_PIPE_FOREGROUND=255
+
+  # ----------------------------------------------------------------------------
+  # 第 2 行：輸入符號與瞬態收合（收合後顯示 HH:MM:SS ❯ ）
+  # ----------------------------------------------------------------------------
+  # 透明背景，避免第 2 行畫出多餘 Powerline 箭頭
+  typeset -g POWERLEVEL9K_TRANSIENT_TIME_BACKGROUND=
+  typeset -g POWERLEVEL9K_TRANSIENT_TIME_FOREGROUND=244
+  typeset -g POWERLEVEL9K_TRANSIENT_TIME_LEFT_SEGMENT_SEPARATOR=''
+  typeset -g POWERLEVEL9K_TRANSIENT_TIME_RIGHT_SEGMENT_SEPARATOR=''
+  typeset -g POWERLEVEL9K_TRANSIENT_TIME_RIGHT_SUBSEGMENT_SEPARATOR=' '
+
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_BACKGROUND=
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND=79
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND=203
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_VIINS_CONTENT_EXPANSION='❯'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_VICMD_CONTENT_EXPANSION='❮'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_VIVIS_CONTENT_EXPANSION='V'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_{OK,ERROR}_VIOWR_CONTENT_EXPANSION='▶'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_PROMPT_LAST_SEGMENT_END_SYMBOL=''
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_SEGMENT_SEPARATOR=''
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_SUBSEGMENT_SEPARATOR=''
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_LEFT_WHITESPACE=''
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_LEFT_RIGHT_WHITESPACE=' '
+
+  # 關閉內建瞬態收合，改用下方 hook 精準達成「歷史列保留 HH:MM:SS ❯」
+  typeset -g POWERLEVEL9K_TRANSIENT_PROMPT=off
+
+  # 啟用 Instant Prompt 加速終端機啟動
+  typeset -g POWERLEVEL9K_INSTANT_PROMPT=verbose
+}
+
+# 自訂瞬態時間區塊（僅在指令送出後顯示於歷史列，-e 確保即時展開為當前時間）
+function prompt_transient_time() {
+  p10k segment -f 244 -e -t '%D{%H:%M:%S}'
+}
+
+# 繪製新提示字元前：顯示第 1 行完整色塊，隱藏第 2 行的瞬態時間
+function p10k-on-pre-prompt() {
+  p10k display '1'=show '2/left/transient_time'=hide
+}
+
+# 按下 Enter 送出指令後：收合第 1 行，於第 2 行左側顯示時間 + ❯
+function p10k-on-post-prompt() {
+  p10k display '1'=hide '2/left/transient_time'=show
+}
+
+# 若 p10k 已載入，執行 source ~/.p10k.zsh 時自動即時套用
+(( ! $+functions[p10k] )) || p10k reload
+
+# 還原選項設定
+(( ${#p10k_config_opts} )) && setopt ${p10k_config_opts[@]}
+'builtin' 'unset' 'p10k_config_opts'

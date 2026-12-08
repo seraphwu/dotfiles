@@ -3,10 +3,19 @@
   "version": 3,
   "final_space": false,
   "console_title_template": "{{ .Folder }}",
+  "transient_prompt": {
+    "background": "transparent",
+    "foreground": "#73daca",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}#f7768e{{ end }}"
+    ],
+    "template": "<#8c95b0>{{ now | date \"15:04:05\" }}</> ❯ "
+  },
   "blocks": [
     {
       "type": "prompt",
       "alignment": "left",
+      "newline": true,
       "segments": [
         {
           "type": "os",
@@ -15,6 +24,17 @@
           "foreground": "#000000",
           "background": "#ffffff",
           "template": " {{ .Icon }} "
+        },
+        {
+          "type": "time",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#333848",
+          "properties": {
+            "time_format": "15:04:05"
+          },
+          "template": " {{ .CurrentDate | date .Format }} "
         },
         {
           "type": "session",
@@ -37,79 +57,167 @@
           "template": " {{ .Path }} "
         },
         {
-          "background": "#95ffa4",
-          "foreground": "#193549",
+          "type": "git",
+          "style": "powerline",
           "powerline_symbol": "\ue0b0",
-          "style": "powerline",
-          "template": " {{ .HEAD }} ",
-          "type": "git"
-        }
-      ]
-    },
-    {
-      "type": "prompt",
-      "alignment": "right",
-      "segments": [
+          "foreground": "#193549",
+          "background": "#95ffa4",
+          "background_templates": [
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}#ffeb95{{ end }}",
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}#f78c6c{{ end }}",
+            "{{ if gt .Ahead 0 }}#b388ff{{ end }}",
+            "{{ if gt .Behind 0 }}#f388c2{{ end }}"
+          ],
+          "properties": {
+            "fetch_status": true
+          },
+          "template": " {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} *{{ end }}{{ if .Staging.Changed }} +{{ end }} "
+        },
         {
-          "type": "status",
+          "type": "node",
           "style": "powerline",
-          "powerline_symbol": "\ue0b2",
+          "powerline_symbol": "\ue0b0",
           "foreground": "#ffffff",
-          "background": "#e04646",
-          "background_templates": ["{{ if eq .Code 0 }}#2e9599{{ end }}"],
-          "template": " {{ if ne .Code 0 }}\uf00d{{ else }}\uf00c{{ end }} ",
-          "invert_powerline": true
+          "background": "#4f8a4b",
+          "properties": {
+            "fetch_version": true
+          },
+          "template": " \ue718 {{ .Full }} "
+        },
+        {
+          "type": "bun",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#161821",
+          "background": "#f472b6",
+          "properties": {
+            "fetch_version": true
+          },
+          "template": " \ue76f {{ .Full }} "
+        },
+        {
+          "type": "python",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#3776ab",
+          "properties": {
+            "display_mode": "files",
+            "fetch_virtual_env": true
+          },
+          "template": " \ue235 {{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }} "
+        },
+        {
+          "type": "go",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#161821",
+          "background": "#00add8",
+          "properties": {
+            "fetch_version": true
+          },
+          "template": " \ue627 {{ .Full }} "
+        },
+        {
+          "type": "ruby",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#a62639",
+          "properties": {
+            "display_mode": "files",
+            "fetch_version": true
+          },
+          "template": " \ue791 {{ .Full }} "
+        },
+        {
+          "type": "terraform",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#7b42bc",
+          "properties": {
+            "fetch_version": false
+          },
+          "template": " \uf1bb {{ .WorkspaceName }} "
+        },
+        {
+          "type": "aws",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#161821",
+          "background": "#ff9900",
+          "properties": {
+            "display_default": false
+          },
+          "template": " \ue7ad {{ .Profile }}{{ if .Region }}@{{ .Region }}{{ end }} "
+        },
+        {
+          "type": "gcp",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#4285f4",
+          "template": "{{ if .Env.GOOGLE_CLOUD_PROJECT }} \ue7b2 {{ .Project }} {{ end }}"
+        },
+        {
+          "type": "docker",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#2496ed",
+          "properties": {
+            "display_mode": "context"
+          },
+          "template": " \uf308 {{ .Context }} "
         },
         {
           "type": "jobs",
           "style": "powerline",
-          "powerline_symbol": "\ue0b2",
-          "foreground": "#000000",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#161821",
           "background": "#c2c270",
-          "template": " \uf4bc {{ .String }} ",
-          "invert_powerline": true
+          "template": " \uf4bc {{ .String }} "
         },
         {
-          "type": "sysinfo",
+          "type": "executiontime",
           "style": "powerline",
-          "powerline_symbol": "\ue0b2",
-          "foreground": "#000000",
-          "background": "#bdc3c7",
-          "template": " \uf2db {{ round .PhysicalPercentUsed .Precision }}% ",
-          "invert_powerline": true
-        },
-        {
-          "type": "sysload",
-          "style": "powerline",
-          "powerline_symbol": "\ue0b2",
-          "foreground": "#000000",
-          "background": "#6272a4",
-          "template": " \uf080 {{ round .CurrentLoad .Precision }} ",
-          "invert_powerline": true
-        },
-        {
-          "type": "time",
-          "style": "powerline",
-          "powerline_symbol": "\ue0b2",
-          "foreground": "#ffffff",
-          "background": "#333333",
-          "template": " {{ .CurrentDate | date .Format }} ",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#161821",
+          "background": "#e0af68",
           "properties": {
-            "time_format": "15:04:05"
+            "threshold": 3000,
+            "style": "roundrock",
+            "always_enabled": false
           },
-          "invert_powerline": true
+          "template": " \uf252 {{ .FormattedMs }} "
+        },
+        {
+          "type": "status",
+          "style": "powerline",
+          "powerline_symbol": "\ue0b0",
+          "foreground": "#ffffff",
+          "background": "#e04646",
+          "properties": {
+            "always_enabled": false
+          },
+          "template": " \uf00d {{ .Code }} "
         }
       ]
     },
     {
       "type": "prompt",
       "alignment": "left",
+      "newline": true,
       "segments": [
         {
           "type": "text",
           "style": "plain",
-          "foreground": "#3465a4",
-          "template": " \u276f "
+          "foreground": "#73daca",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}#f7768e{{ end }}"
+          ],
+          "template": "\u276f "
         }
       ]
     }
