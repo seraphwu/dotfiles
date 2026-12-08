@@ -182,6 +182,26 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 
 ---
 
+## 🍺 macOS 套件管理（Brewfile 三段式分流）
+
+[Brewfile](./Brewfile) 針對 Apple Silicon 與 2013 Intel Mac 採用**三段式自動分流**，並以 GitHub 開源現代工具為主力：
+
+- **`[GLOBAL]`（兩台共用）**：核心 CLI（含 `mise`、`uv`、`zoxide`、`git-delta`、`yazi`、`superfile`、`caesiumclt`）、7 套必裝字體，以及跨機核心 App（`bitwarden`、`obsidian`、`coteditor`、`meld`、`imageoptim`、`aerial`、`iina`、`losslesscut` 等）。
+- **`[APPLE SILICON]`（`Hardware::CPU.arm?`）**：安裝 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，並搭配 `jordanbaird-ice`、`ghostty`、`batt`、`orbstack`、`openscreen`、`snapzy`、`handy`、`zen`、`openpencil`、`onlook` 等現代開源／高效能工具。
+- **`[INTEL 2013]`（`else`）**：因無法執行 `vorssaint` / `jordanbaird-ice` / `batt`，自動補回輕量單體組合（`hiddenbar`、`alt-tab`、`maccy`、`mos`、`espanso`、`shottr`、`appcleaner`、`aldente`、`coconutbattery`、`macs-fan-control`、`Magnet`、`Amphetamine`）。
+- **`Brewfile.fonts`**：額外擴充字體清單（已移除棄用 tap 與重複字體；如需 `chiron-fonts/zev-hei-tc` 宙黑體請由 GitHub 手動下載安裝）。
+- **套用與清理預覽**：
+  ```zsh
+  brew bundle --file=~/.dotfiles/Brewfile
+  brew bundle cleanup --file=~/.dotfiles/Brewfile   # 預覽可清理的舊套件（不會直接刪除）
+  ```
+- **啟用 `batt` 充電上限（Apple Silicon）**：
+  ```zsh
+  sudo brew services start batt && batt limit 80
+  ```
+
+---
+
 ## ⚙️ Management
 
 ### Windows
@@ -195,15 +215,7 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 - **新增軟體**: `brew install <app>`
 - **更新清單**: 手動維護 `Brewfile` (核心) 或 `Brewfile.fonts` (字體)。
 - **修改設定**: 直接編輯 `~/.dotfiles/zsh/zshrc.symlink` 等檔案。
-
-### Backup / Restore (Mac Only)
-
-使用 [Mackup](https://github.com/lra/mackup) 備份應用程式設定 (如 VS Code, SSH keys 等) 到雲端硬碟。
-
-```bash
-mackup backup  # 備份
-mackup restore # 還原
-```
+- **備註（Mackup）**：macOS 14 以上因系統偏好設定快取機制限制，已自 `Brewfile` 移除 Mackup，設定檔統一由本 Dotfiles 倉庫管理。
 
 ---
 
