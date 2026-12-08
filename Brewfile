@@ -224,6 +224,8 @@ end
 # - Zev Hei TC 宙黑體（開源繁中黑體）：https://github.com/chiron-fonts/zev-hei-tc
 # - Presence（iPhone / Apple Watch 藍牙近距自動鎖定與解鎖，取代 bleunlock）：
 #   https://github.com/chung223/Presence（於 Releases 下載安裝）
+# - Concat（開源影片剪輯軟體，CapCut 替代品）：
+#   https://github.com/jub0t/Concat/releases（未公證，首次開啟若被阻擋請執行：xattr -dr com.apple.quarantine /Applications/Concat.app）
 # - Tietie 貼貼（跨平台剪貼簿工具，含圖片 OCR 與數字鍵快貼；使用時請關閉 Vorssaint 剪貼簿模組）：
 #   專案頁：https://github.com/KLWSharpe/tietie
 #   macOS 一鍵安裝：curl -fsSL https://raw.githubusercontent.com/KLWSharpe/tietie/main/install.sh | bash

@@ -194,6 +194,7 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
   - **ArcZip**（現代壓縮預覽工具）：由 [arczip.app](https://arczip.app) 下載 `.dmg` 安裝。
   - **Zev Hei TC 宙黑體**：由 [chiron-fonts/zev-hei-tc](https://github.com/chiron-fonts/zev-hei-tc) 下載字體檔放入 `~/Library/Fonts/`。
   - **Presence**（iPhone / Apple Watch 藍牙近距自動鎖定與解鎖，取代 `bleunlock`）：由 [chung223/Presence](https://github.com/chung223/Presence) Releases 下載安裝。
+  - **Concat**（開源影片剪輯軟體，CapCut 替代品）：由 [jub0t/Concat Releases](https://github.com/jub0t/Concat/releases) 下載安裝（首次若被阻擋可執行 `xattr -dr com.apple.quarantine /Applications/Concat.app`）。
   - **Tietie 貼貼**（跨平台剪貼簿，支援圖片 OCR 與數字鍵快貼，[KLWSharpe/tietie](https://github.com/KLWSharpe/tietie)；使用時建議關閉 Vorssaint 剪貼簿模組）：
     - macOS 一鍵安裝：`curl -fsSL https://raw.githubusercontent.com/KLWSharpe/tietie/main/install.sh | bash`（首次需在「隱私權與安全性」允許開啟並授權「輔助使用」）。
     - Windows：由 GitHub Releases 下載 `Tietie-Windows.zip` 解壓縮使用。
