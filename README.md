@@ -189,7 +189,14 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 - **`[GLOBAL]`（兩台共用）**：核心 CLI（含 `mise`、`uv`、`zoxide`、`git-delta`、`yazi`、`superfile`、`caesiumclt`）、7 套必裝字體，以及跨機核心 App（`bitwarden`、`obsidian`、`coteditor`、`meld`、`imageoptim`、`aerial`、`iina`、`losslesscut` 等）。
 - **`[APPLE SILICON]`（`Hardware::CPU.arm?`）**：安裝 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，並搭配 `jordanbaird-ice`、`ghostty`、`batt`、`orbstack`、`openscreen`、`snapzy`、`handy`、`zen`、`openpencil`、`onlook` 等現代開源／高效能工具。
 - **`[INTEL 2013]`（`else`）**：因無法執行 `vorssaint` / `jordanbaird-ice` / `batt`，自動補回輕量單體組合（`hiddenbar`、`alt-tab`、`maccy`、`mos`、`espanso`、`shottr`、`appcleaner`、`aldente`、`coconutbattery`、`macs-fan-control`、`Magnet`、`Amphetamine`）。
-- **`Brewfile.fonts`**：額外擴充字體清單（已移除棄用 tap 與重複字體；如需 `chiron-fonts/zev-hei-tc` 宙黑體請由 GitHub 手動下載安裝）。
+- **`Brewfile.fonts`**：額外擴充字體清單（已移除棄用 tap 與重複字體）。
+- **需手動安裝項目（未收錄於 Homebrew）**：
+  - **ArcZip**（現代壓縮預覽工具）：由 [arczip.app](https://arczip.app) 下載 `.dmg` 安裝。
+  - **Zev Hei TC 宙黑體**：由 [chiron-fonts/zev-hei-tc](https://github.com/chiron-fonts/zev-hei-tc) 下載字體檔放入 `~/Library/Fonts/`。
+  - **Presence**（iPhone / Apple Watch 藍牙近距自動鎖定與解鎖，取代 `bleunlock`）：由 [chung223/Presence](https://github.com/chung223/Presence) Releases 下載安裝。
+  - **Tietie 貼貼**（跨平台剪貼簿，支援圖片 OCR 與數字鍵快貼，[KLWSharpe/tietie](https://github.com/KLWSharpe/tietie)；使用時建議關閉 Vorssaint 剪貼簿模組）：
+    - macOS 一鍵安裝：`curl -fsSL https://raw.githubusercontent.com/KLWSharpe/tietie/main/install.sh | bash`（首次需在「隱私權與安全性」允許開啟並授權「輔助使用」）。
+    - Windows：由 GitHub Releases 下載 `Tietie-Windows.zip` 解壓縮使用。
 - **套用與清理預覽**：
   ```zsh
   brew bundle --file=~/.dotfiles/Brewfile

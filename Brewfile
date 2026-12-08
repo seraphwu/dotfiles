@@ -157,7 +157,6 @@ if Hardware::CPU.arm?
   brew "batt"                           # Apple Silicon 開源電池充電上限控制（取代 AlDente）
   brew "yabai"                          # macOS 動態平鋪式視窗管理器（Tiling WM）
   brew "skhd"                           # 搭配 yabai 使用的輕量全域快捷鍵守護程式
-  cask "bleunlock"                      # 透過手機／裝置藍牙訊號強度自動鎖定與解鎖 Mac
 
   # --- 容器、AI 與螢幕錄製 ---
   cask "orbstack"                       # 輕量極速 Docker 容器與 Linux 虛擬機（取代 Docker Desktop）
@@ -217,6 +216,18 @@ else
   mas "Magnet", id: 441258766           # 拖曳邊緣與快捷鍵分割視窗排版工具
   mas "Amphetamine", id: 937984704      # 自訂條件防止 Mac 休眠與螢幕關閉
 end
+
+# ==============================================================================
+# [MANUAL] 需手動安裝／獨立腳本安裝清單（未收錄於 Homebrew 官方倉庫）
+# ==============================================================================
+# - ArcZip（現代壓縮預覽工具）：https://arczip.app
+# - Zev Hei TC 宙黑體（開源繁中黑體）：https://github.com/chiron-fonts/zev-hei-tc
+# - Presence（iPhone / Apple Watch 藍牙近距自動鎖定與解鎖，取代 bleunlock）：
+#   https://github.com/chung223/Presence（於 Releases 下載安裝）
+# - Tietie 貼貼（跨平台剪貼簿工具，含圖片 OCR 與數字鍵快貼；使用時請關閉 Vorssaint 剪貼簿模組）：
+#   專案頁：https://github.com/KLWSharpe/tietie
+#   macOS 一鍵安裝：curl -fsSL https://raw.githubusercontent.com/KLWSharpe/tietie/main/install.sh | bash
+#   （首次開啟需於「系統設定 → 隱私權與安全性」允許，並授權「輔助使用」以啟用自動貼上）
 
 # 載入額外字體清單（需要合併執行時再取消註解）
 # eval(File.read(File.join(File.dirname(__FILE__), "Brewfile.fonts")))
