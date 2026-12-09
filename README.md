@@ -187,7 +187,7 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 [Brewfile](./Brewfile) 針對 Apple Silicon 與 2013 Intel Mac 採用**三段式自動分流**，並以 GitHub 開源現代工具為主力：
 
 - **`[GLOBAL]`（兩台共用）**：核心 CLI（含 `mise`、`uv`、`zoxide`、`git-delta`、`yazi`、`superfile`、`herdr`、`mole`、`hf`、`caesiumclt`、`pandoc-crossref`）、**主力自製字體 `Maple Mono NF GenSen`（楓泉等寬 月）與 ButTaiwan 7 套臺灣繁體字體**，以及跨機核心 App（`bitwarden`、`obsidian`、`zotero`、`coteditor`、`meld`、`pearcleaner`、`grandperspective`、`imageoptim`、`aerial`、`deskflow`、`rustdesk`、`iina`、`losslesscut`、`audacity` 等）。
-- **`[APPLE SILICON]`（`Hardware::CPU.arm?`）**：安裝 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，依系統版本自動分流選單列管理（macOS 26 Tahoe 裝 **`thaw`**，macOS 15 及以下裝 **`jordanbaird-ice`**），並搭配 `ghostty`、`batt`、`mist`、`openusage`、`orbstack`、`claude`、`lm-studio`、`comfy`、`llama.cpp`、`openscreen`、`snapzy`、`handy`、`zen`、`google-chrome`、`ogdesign-eagle`、`openpencil`、`onlook` 等工具。
+- **`[APPLE SILICON]`（`Hardware::CPU.arm?`）**：安裝 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，依系統版本自動分流選單列管理（macOS 26 Tahoe 裝 **`thaw`**，macOS 15 及以下裝 **`jordanbaird-ice`**），並搭配 `ghostty`、`batt`、`mist`、`openusage`、`orbstack`、`claude`、`lm-studio`、`comfy`、`llama.cpp`、`openscreen`、`snapzy`、`handy`、`zen`、`google-chrome`、`microsoft-edge`、`ogdesign-eagle`、`openpencil`、`onlook` 等工具。
 - **`[INTEL 2013]`（`else`）**：因無法執行 `vorssaint` / `thaw` / `batt`，自動補回輕量單體組合（`hiddenbar`、`alt-tab`、`maccy`、`mos`、`espanso`、`shottr`、`appcleaner`、`aldente`、`coconutbattery`、`macs-fan-control`、`Magnet`、`Amphetamine`）。
 - **`Brewfile.fonts`**：額外擴充字體清單（含 `bpmf` 3 套注音字體、`font-tasa-*` 等）。
 - **字體與終端統一（跨 macOS / Windows）**：

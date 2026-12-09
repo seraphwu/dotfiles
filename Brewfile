@@ -4,10 +4,10 @@
 #   2. [APPLE SILICON] M 系列專用（以 Vorssaint 整合 17+ 系統小工具、OrbStack、OpenScreen 等）
 #   3. [INTEL 2013]    老機器專用（無法執行 Vorssaint / Ice，補回必備輕量單體工具）
 
+tap "asmvik/formulae"                   # yabai 與 skhd 官方套件庫（原 koekeishiya/formulae）
 tap "bigwig-club/brew"                  # uPic 圖床工具第三方套件庫
 tap "buo/cask-upgrade"                  # 提供 brew cu 批次升級所有 Cask 軟體
 tap "deskflow/tap"                      # Deskflow 跨機鍵鼠共用官方套件庫
-tap "koekeishiya/formulae"              # yabai 與 skhd 官方套件庫
 tap "sass/sass"                         # Dart Sass 官方套件庫
 tap "seraphwu/maple-gensen", "https://github.com/seraphwu/maple-mono-nf-gensen" # 楓泉等寬 月 自製字體 Tap
 tap "skatkov/tap"                       # DevTUI 開發者工具箱官方套件庫
@@ -202,6 +202,7 @@ if Hardware::CPU.arm?
   cask "brave-browser"                  # 內建廣告與追蹤器攔截的 Chromium 隱私瀏覽器
   cask "zen"                            # 開源垂直分頁與工作區隱私瀏覽器（Arc 替代）
   cask "google-chrome"                  # Google Chrome 瀏覽器（網頁相容性測試與主力備援）
+  cask "microsoft-edge"                 # Microsoft Edge 瀏覽器（支援垂直分頁與工作區）
 
   # --- 設計與創意 ---
   cask "ogdesign-eagle"                 # Eagle 設計圖片、素材與靈感庫整理管理工具
