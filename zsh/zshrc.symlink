@@ -173,3 +173,8 @@ export PATH="$HOME/Library/Python/3.9/bin:$PATH"
 export PATH="/opt/homebrew/opt/python@3.14/libexec/bin:$PATH"
 export PATH="/opt/homebrew/bin:$PATH"
 export PATH="$HOME/Library/Python/3.14/bin:$PATH"
+alias threads-dl-gui="/usr/bin/python3 ~/dev/threadsvideodl/threads_dl_gui.pyw"
+
+# Instagram gallery-dl 快捷指令（ig-sync / ig-add / ig-stories / ig-highlights / ig-reels）
+[ -f "$HOME/dev/ig-gallery-sync/shell/ig_aliases.zsh" ] && source "$HOME/dev/ig-gallery-sync/shell/ig_aliases.zsh"
+
