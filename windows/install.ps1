@@ -188,6 +188,7 @@ $Links = @{
     "$DotfilesDir\.gitconfig"                      = "$UserHome\.gitconfig";
     "$DotfilesDir\ssh\config"                      = "$UserHome\.ssh\config";
     "$DotfilesDir\lazygit\config.yml"              = "$env:LOCALAPPDATA\lazygit\config.yml";
+    "$DotfilesDir\mise\config.toml"                = "$env:LOCALAPPDATA\mise\config.toml";
 }
 if ($TargetTerminalPath) { $Links["$WindowsDir\Terminal\settings.json"] = $TargetTerminalPath }
 
@@ -195,6 +196,7 @@ if ($TargetTerminalPath) { $Links["$WindowsDir\Terminal\settings.json"] = $Targe
 if (!(Test-Path "$(Split-Path $Pwsh7Profile -Parent)")) { New-Item -ItemType Directory -Force -Path "$(Split-Path $Pwsh7Profile -Parent)" | Out-Null }
 if (!(Test-Path "$UserHome\.ssh")) { New-Item -ItemType Directory -Force -Path "$UserHome\.ssh" | Out-Null }
 if (!(Test-Path "$env:LOCALAPPDATA\lazygit")) { New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\lazygit" | Out-Null }
+if (!(Test-Path "$env:LOCALAPPDATA\mise")) { New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\mise" | Out-Null }
 
 foreach ($Link in $Links.GetEnumerator()) {
     $Src = $Link.Key; $Dst = $Link.Value
@@ -211,8 +213,42 @@ foreach ($Link in $Links.GetEnumerator()) {
 }
 
 # -----------------------------------------------------------------------------
-# 7. 收尾
+# 7. mise 多語言環境整合與收尾
 # -----------------------------------------------------------------------------
-Write-Host "`n[7/7] 🔧 完成設定" -ForegroundColor Cyan
+Write-Host "`n[7/7] 🔧 設定 mise 與收尾" -ForegroundColor Cyan
+
+# 確保透過 Scoop 安裝 mise（與 macOS 共用 .dotfiles/mise/config.toml）
+if (-not (Get-Command mise -ErrorAction SilentlyContinue)) {
+    Write-Host "   ➜ 透過 Scoop 安裝 mise..." -ForegroundColor Yellow
+    try {
+        scoop install mise | Out-Null
+        Write-Host "   ✅ mise 安裝完成" -ForegroundColor Green
+    } catch {
+        Write-Host "   ⚠️  mise 安裝失敗，請稍後手動執行 scoop install mise: $_" -ForegroundColor Yellow
+    }
+} else {
+    Write-Host "   ✅ mise 已安裝" -ForegroundColor Green
+}
+
+# 將 mise shims 加入使用者環境變數 PATH（讓 VS Code 等 GUI 程式也能抓到 mise 管理的 Python / Node）
+$MiseShimsPath = "$env:LOCALAPPDATA\mise\shims"
+$CurrentUserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($CurrentUserPath -notlike "*$MiseShimsPath*") {
+    $NewUserPath = if ([string]::IsNullOrWhiteSpace($CurrentUserPath)) { $MiseShimsPath } else { "$MiseShimsPath;$CurrentUserPath" }
+    [Environment]::SetEnvironmentVariable("Path", $NewUserPath, "User")
+    Write-Host "   ✅ 已將 mise shims 加入使用者 PATH：$MiseShimsPath" -ForegroundColor Green
+}
+
+# 若 mise 已就緒，自動依共用 mise/config.toml 安裝預設 Python / Node 版本
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    Write-Host "   ➜ 正在執行 mise install（同步共用 Python / Node 版本）..." -ForegroundColor Yellow
+    try {
+        mise install
+        Write-Host "   ✅ mise 工具鏈同步完成" -ForegroundColor Green
+    } catch {
+        Write-Host "   ⚠️  mise install 發生錯誤，可重啟 PowerShell 後再執行 mise install: $_" -ForegroundColor Yellow
+    }
+}
+
 git config --global core.editor "code --wait"
 Write-Host "`n🎉 全部完成！請重啟 PowerShell。" -ForegroundColor Magenta

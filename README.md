@@ -201,11 +201,12 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
     ./script/install-manual-apps.sh --upgrade   # 強制升級全部至最新版
     ```
   - **ArcZip**（僅透過官網分發）：由 [arczip.app](https://arczip.app) 手動下載 `.dmg` 安裝。
-- **Shell 與開發工具環境（Zsh 啟動優化）**：
-  - `zsh/zshrc.symlink` 已啟用 **Powerlevel10k Instant Prompt**、**`mise`**（統一管理穩定版 Python 3.12 與 Node LTS，取代慢速的 `nvm`/`rbenv` 並避免與 Homebrew Python 3.15 衝突）與 **`zoxide`**（與 Windows 統一輸入 `z` 跳轉目錄）。
-  - 全域設定檔位於 `mise/config.toml`（由 `script/install` 連結至 `~/.config/mise/config.toml`）；Python 專案套件管理建議搭配 **`uv`**（`uv tool install` 裝全域工具、`uv venv` / `uv pip install` 管專案依賴，避免 PEP 668 報錯）。
-  - 本機私密變數與單機別名請放至不納入 Git 的 `~/.localrc`。
-  - macOS Git 已啟用 **`git-delta`**（並排語法高亮度 diff，設定於 `git/gitconfig.shared` 與 `git/gitconfig.symlink`）。
+- **Shell 與跨平台多語言環境（Zsh 優化 + 雙平台 `mise`）**：
+  - **macOS（`zsh/zshrc.symlink`）**：已啟用 **Powerlevel10k Instant Prompt**、**`mise`**（取代慢速的 `nvm`/`rbenv` 並避免與 Homebrew Python 3.15 衝突）與 **`zoxide`**（與 Windows 統一輸入 `z` 跳轉目錄）。
+  - **Windows（`windows/Microsoft.PowerShell_profile.ps1` + `windows/install.ps1`）**：自動透過 Scoop 安裝並啟用 `mise`（`mise activate pwsh`）、將 `%LOCALAPPDATA%\mise\shims` 加入使用者 `PATH`，並自動執行 `mise install`。
+  - **共用 `mise/config.toml`**：macOS 連結至 `~/.config/mise/config.toml`、Windows 連結至 `%LOCALAPPDATA%\mise\config.toml`，跨平台鎖定一致的穩定版 Python 3.12 與 Node LTS；Python 套件管理建議搭配 **`uv`**（`uv tool install` 裝全域工具、`uv venv` / `uv pip install` 管專案依賴，避免 PEP 668 報錯）。
+  - **本機私密設定入口**：macOS 為 `~/.localrc`、Windows 為 `%USERPROFILE%\.powershell_local.ps1`（皆不納入 Git）。
+  - **Git Diff 增強**：macOS Git 已啟用 **`git-delta`**（並排語法高亮度 diff，設定於 `git/gitconfig.shared` 與 `git/gitconfig.symlink`）。
 - **套用與清理預覽**：
   ```zsh
   brew bundle --file=~/.dotfiles/Brewfile

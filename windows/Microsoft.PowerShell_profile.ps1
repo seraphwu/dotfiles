@@ -1,4 +1,4 @@
-# ===================================================================
+﻿# ===================================================================
 # FILE: windows/Microsoft.PowerShell_profile.ps1
 # 說明：整合 Mac 習慣 (p10k 風格) 與 Windows 工具的設定檔
 # ===================================================================
@@ -12,6 +12,11 @@
 # Scoop Search 整合
 if (Get-Command scoop-search -ErrorAction SilentlyContinue) {
     Invoke-Expression (&scoop-search --hook)
+}
+
+# mise: 跨平台統一多語言版本管理（共用 .dotfiles/mise/config.toml）
+if (Get-Command mise -ErrorAction SilentlyContinue) {
+    (& mise activate pwsh) | Out-String | Invoke-Expression
 }
 
 # -------------------------------------------------------------------
@@ -144,3 +149,9 @@ function Get-Shiny {
 
 # 確保 Alias 依然存在
 Set-Alias -Name up -Value Get-Shiny
+
+# 本機專屬私密設定（API Token 或單機設定請放此檔，對應 macOS ~/.localrc，不納入 Git）
+$LocalProfile = Join-Path $env:USERPROFILE ".powershell_local.ps1"
+if (Test-Path $LocalProfile) {
+    . $LocalProfile
+}
