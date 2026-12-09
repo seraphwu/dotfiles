@@ -47,6 +47,7 @@ brew "jq"                               # 命令列 JSON 查詢與處理工具
 brew "bash"                             # 新版 GNU Bash Shell
 brew "zsh"                              # Z Shell（主力互動式 Shell）
 brew "tmux"                             # 終端機視窗分割與背景會話多工器
+brew "herdr"                            # 終端機內建 AI Agent 多工與工作區管理器
 brew "coreutils"                        # GNU 核心命令列工具組（如 gls / gdate 等）
 brew "findutils"                        # GNU find / xargs / locate 工具組
 brew "grc"                              # 通用指令輸出自動上色工具

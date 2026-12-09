@@ -113,6 +113,19 @@ if [ -f "$DOTFILES_ROOT/mise/config.toml" ]; then
 fi
 
 # -----------------------------------------------------------
+# 4e. Herdr 設定檔連結
+# -----------------------------------------------------------
+if [ -f "$DOTFILES_ROOT/herdr/config.toml" ]; then
+    echo "› Linking Herdr config..."
+    mkdir -p "$HOME/.config/herdr"
+    if [ -f "$HOME/.config/herdr/config.toml" ] && [ ! -L "$HOME/.config/herdr/config.toml" ]; then
+        mv "$HOME/.config/herdr/config.toml" "$HOME/.config/herdr/config.toml.bak"
+    fi
+    ln -sf "$DOTFILES_ROOT/herdr/config.toml" "$HOME/.config/herdr/config.toml"
+    echo "🔗 Herdr config linked!"
+fi
+
+# -----------------------------------------------------------
 # 5. 執行其他子安裝腳本 (Sub-installers)
 # -----------------------------------------------------------
 # 同意 Xcode 授權

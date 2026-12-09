@@ -1,0 +1,9 @@
+# Herdr 終端機 Agent 多工器設定檔（由 script/install 連結至 ~/.config/herdr/config.toml）
+# 字體直接繼承外層終端機（iTerm2 / Ghostty / Windows Terminal 皆已統一為 Maple Mono NF GenSen）
+# 修改後可於終端機執行 `herdr server reload-config` 即時套用
+
+onboarding = false
+
+[theme]
+name = "vesper"
+auto_switch = false
