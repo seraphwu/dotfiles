@@ -87,6 +87,19 @@ if [ "$(uname)" = "Darwin" ]; then
 fi
 
 # -----------------------------------------------------------
+# 4c. Ghostty 設定檔連結
+# -----------------------------------------------------------
+if [ -f "$DOTFILES_ROOT/ghostty/config" ]; then
+    echo "› Linking Ghostty config..."
+    mkdir -p "$HOME/.config/ghostty"
+    if [ -f "$HOME/.config/ghostty/config" ] && [ ! -L "$HOME/.config/ghostty/config" ]; then
+        mv "$HOME/.config/ghostty/config" "$HOME/.config/ghostty/config.bak"
+    fi
+    ln -sf "$DOTFILES_ROOT/ghostty/config" "$HOME/.config/ghostty/config"
+    echo "🔗 Ghostty config linked!"
+fi
+
+# -----------------------------------------------------------
 # 5. 執行其他子安裝腳本 (Sub-installers)
 # -----------------------------------------------------------
 # 同意 Xcode 授權
@@ -103,27 +116,27 @@ find . -name "install.sh" -not -path '*/.git/*' | while read installer; do
     bash -c "${installer}"
 done
 
+# -----------------------------------------------------------
+# 6. 安裝未收錄於 Homebrew 的 GitHub Releases App 與字體
+# -----------------------------------------------------------
+if [ "$(uname)" = "Darwin" ] && [ -f "$DOTFILES_ROOT/script/install-manual-apps.sh" ]; then
+    echo "› Installing non-Homebrew apps (RapidRAW / Presence / Concat / Tietie / Zev Hei TC)..."
+    chmod +x "$DOTFILES_ROOT/script/install-manual-apps.sh"
+    "$DOTFILES_ROOT/script/install-manual-apps.sh" || true
+fi
+
 echo "› Done! | 安裝完成！"
 
 # -----------------------------------------------------------
-# Post-Installation Checks (手動安裝提醒)
+# Post-Installation Checks (安裝後檢查與手動提醒)
 # -----------------------------------------------------------
 
 echo ""
 echo "=================================================================="
-echo "✋ MANUAL ACTION REQUIRED (需要手動執行的項目)"
+echo "✋ POST-INSTALL CHECKS (安裝後檢查與手動提醒)"
 echo "=================================================================="
 
-# 1. 檢查 Squash 2
-if [ -d "/Applications/Squash.app" ]; then
-    echo "✅ [已安裝] Squash 2"
-else
-    echo "❌ [未安裝] Squash 2 (Legacy Version)"
-    echo "   👉 原因: 舊版已從商店索引移除，mas 指令無法下載。"
-    echo "   👉 動作: 請開啟 App Store -> 帳號 -> 已購項目 -> 手動下載。"
-fi
-
-# 2. 檢查 Git User Email
+# 1. 檢查 Git User Email
 if git config --global user.email > /dev/null 2>&1; then
     echo "✅ [已設定] Git User Email"
 else
@@ -131,13 +144,20 @@ else
     echo "   👉 動作: git config --global user.email 'your@email.com'"
 fi
 
-# 3. 檢查字體
-if [ -d "$HOME/Library/Fonts/MapleMono-NF-CN-Regular.ttf" ] || \
-   [ -f "$HOME/Library/Fonts/MapleMono-NF-CN-Regular.ttf" ]; then
-    echo "✅ [已安裝] Maple Mono NF CN"
+# 2. 檢查主力字體（楓泉等寬 月）
+if [ -f "$HOME/Library/Fonts/MapleMonoNFGenSen-Regular.ttf" ]; then
+    echo "✅ [已安裝] Maple Mono NF GenSen（楓泉等寬 月）"
 else
-    echo "ℹ️  [檢查] 如果字體顯示異常，請確認字體是否已正確載入。"
+    echo "ℹ️  [檢查] 尚未於 ~/Library/Fonts/ 偵測到 Maple Mono NF GenSen，請確認 brew bundle 是否安裝成功。"
 fi
+
+# 3. Apple Silicon 額外提醒
+if [[ $(uname -m) == 'arm64' ]]; then
+    echo "ℹ️  [Apple Silicon] 若需啟用 batt 充電上限：sudo brew services start batt && batt limit 80"
+fi
+
+# 4. 未收錄於 Homebrew 的手動安裝清單
+echo "ℹ️  [手動清單] ArcZip / Zev Hei TC 宙黑體 / Presence / Concat / Tietie（詳見 README.md）"
 
 echo "=================================================================="
 echo ""

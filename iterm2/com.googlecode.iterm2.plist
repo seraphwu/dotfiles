@@ -638,13 +638,13 @@
 			<key>Name</key>
 			<string>Default</string>
 			<key>Non Ascii Font</key>
-			<string>MapleMono-NF-CN-Regular 16</string>
+			<string>MapleMonoNFGenSen-Regular 16</string>
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Non-ASCII Ligatures</key>
 			<false/>
 			<key>Normal Font</key>
-			<string>MapleMono-NF-CN-Regular 16</string>
+			<string>MapleMonoNFGenSen-Regular 16</string>
 			<key>Option Key Sends</key>
 			<integer>0</integer>
 			<key>Prompt Before Closing 2</key>

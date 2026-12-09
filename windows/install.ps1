@@ -146,6 +146,18 @@ if (-not (Get-Module -ListAvailable PSFzf)) {
 # 5. 字體安裝
 # -----------------------------------------------------------------------------
 Write-Host "`n[5/7] 🎨 字體安裝" -ForegroundColor Cyan
+
+# 5a. 無條件必裝主力字體：楓泉等寬 月 (Maple Mono NF GenSen)
+Write-Host "   ➜ 正在安裝主力字體 Maple Mono NF GenSen..." -ForegroundColor Yellow
+try {
+    scoop bucket add maple-gensen https://github.com/seraphwu/maple-mono-nf-gensen | Out-Null
+    scoop install maple-gensen/Maple-Mono-NF-GenSen | Out-Null
+    Write-Host "   ✅ Maple Mono NF GenSen 安裝完成" -ForegroundColor Green
+} catch {
+    Write-Host "   ⚠️  Maple Mono NF GenSen 安裝略過或失敗: $_" -ForegroundColor Yellow
+}
+
+# 5b. 選配：額外大型字體庫
 Write-Host "   ❓ 下載額外 Nerd Fonts? (2GB+)" -ForegroundColor Yellow
 $InstallFonts = Read-Host "      [y] 安裝 / [Enter] 跳過"
 

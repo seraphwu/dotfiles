@@ -40,7 +40,7 @@
             "cursorShape": "filledBox",
             "font": 
             {
-                "face": "Maple Mono NF CN",
+                "face": "Maple Mono NF GenSen",
                 "size": 12
             },
             "opacity": 20,
@@ -73,7 +73,7 @@
                 "commandline": "%USERPROFILE%\\scoop\\apps\\git\\current\\bin\\bash.exe --login -i",
                 "font": 
                 {
-                    "face": "Maple Mono NF CN"
+                    "face": "Maple Mono NF GenSen"
                 },
                 "guid": "{b1b546c0-1234-5678-90ab-cdef12345678}",
                 "icon": "%USERPROFILE%\\scoop\\apps\\git\\current\\mingw64\\share\\git\\git-for-windows.ico",

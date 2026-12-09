@@ -1,0 +1,18 @@
+# Ghostty 終端機設定檔（由 script/install 連結至 ~/.config/ghostty/config）
+
+# 主力字體：楓泉等寬 月（台灣繁體 2:1 嚴格等寬＋連字＋Nerd Font）
+font-family = Maple Mono NF GenSen
+font-size = 15
+
+# 視窗外觀與內距
+window-padding-x = 10
+window-padding-y = 8
+background-opacity = 0.94
+background-blur-radius = 20
+macos-titlebar-style = transparent
+
+# 游標與輸入手感
+cursor-style = block
+mouse-hide-while-typing = true
+copy-on-select = clipboard
+macos-option-as-alt = left

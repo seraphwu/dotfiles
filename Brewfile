@@ -6,8 +6,11 @@
 
 tap "bigwig-club/brew"                  # uPic 圖床工具第三方套件庫
 tap "buo/cask-upgrade"                  # 提供 brew cu 批次升級所有 Cask 軟體
+tap "deskflow/tap"                      # Deskflow 跨機鍵鼠共用官方套件庫
 tap "koekeishiya/formulae"              # yabai 與 skhd 官方套件庫
 tap "sass/sass"                         # Dart Sass 官方套件庫
+tap "seraphwu/maple-gensen", "https://github.com/seraphwu/maple-mono-nf-gensen" # 楓泉等寬 月 自製字體 Tap
+tap "skatkov/tap"                       # DevTUI 開發者工具箱官方套件庫
 
 # ==============================================================================
 # [GLOBAL] 核心 CLI 工具（兩台共用）
@@ -23,6 +26,9 @@ brew "uv"                               # 極速 Python 套件與虛擬環境管
 brew "pnpm"                             # 高效能節省磁碟空間的 Node.js 套件管理器
 brew "sass/sass/sass"                   # Dart Sass CSS 預處理器
 brew "gemini-cli"                       # Google Gemini 命令列 AI 助理
+brew "hf"                               # Hugging Face 官方模型與資料集 CLI 工具
+cask "antigravity-cli"                  # Google Antigravity 命令列工具
+cask "skatkov/tap/devtui"               # 開發者多合一終端工具箱（編碼、格式轉換、雜湊等）
 
 # --- 檔案搜尋、檢視與導航 ---
 brew "bat"                              # 支援語法高亮度與 Git 狀態的 cat 現代替代品
@@ -46,6 +52,7 @@ brew "findutils"                        # GNU find / xargs / locate 工具組
 brew "grc"                              # 通用指令輸出自動上色工具
 brew "stow"                             # 透過符號連結管理設定檔與套件
 brew "btop"                             # 終端機即時系統資源監控面板
+brew "mole"                             # 開源互動式 macOS 系統清理、空間分析與維護 TUI 工具
 brew "trash", link: true                # 安全將檔案移至 macOS 垃圾桶（取代 rm）
 brew "m-cli"                            # macOS 系統設定與操作瑞士刀 CLI
 brew "duti"                             # 透過指令批次設定副檔名預設開啟程式
@@ -69,10 +76,10 @@ brew "imagemagick"                      # 命令列批次圖片處理與格式�
 brew "caesiumclt"                       # 開源高速批次圖片壓縮命令列工具（支援有損／無損）
 brew "exiftool"                         # 讀取、修改與清除圖片／影音 EXIF 中繼資料
 brew "yt-dlp"                           # 強大的各大影音平台影片下載工具
-brew "ytfzf"                            # 在終端機內搜尋並播放／下載 YouTube 影片
 brew "gallery-dl"                       # 各大圖床與社群網站相簿批次下載工具
 brew "hugo"                             # Go 開發的高速靜態網站／部落格產生器
 brew "pandoc"                           # 萬用文件格式轉換器（Markdown / Word / PDF 等）
+brew "pandoc-crossref"                  # Pandoc 圖表、章節與方程式交叉引用擴充濾鏡
 brew "opencc"                           # 開放中文轉換工具（繁簡與兩岸用詞轉換）
 brew "sevenzip"                         # 7-Zip 高壓縮率歸檔與解壓縮 CLI
 brew "unar"                             # 萬用解壓縮 CLI（自動偵測並修正中文檔名亂碼）
@@ -80,6 +87,7 @@ brew "unar"                             # 萬用解壓縮 CLI（自動偵測並�
 # ==============================================================================
 # [GLOBAL] 核心必裝字體（其餘大量字體請見 Brewfile.fonts）
 # ==============================================================================
+cask "seraphwu/maple-gensen/font-maple-mono-nf-gensen" # 楓泉等寬 月（Maple Mono NF + 台灣源泉圓體，2:1 等寬主力字體）
 cask "font-jetbrains-maple-mono-nf"     # JetBrains + Maple Mono 等寬合體程式字體（含 Nerd Font）
 cask "font-maple-mono-nf-cn"            # Maple Mono 圓潤風格等寬程式字體（含中文與 Nerd Font）
 cask "font-noto-sans-cjk"               # Google 思源黑體（中日韓無襯線體）
@@ -87,6 +95,13 @@ cask "font-noto-serif-cjk"              # Google 思源宋體（中日韓襯線�
 cask "font-noto-nerd-font"              # Noto 字體 Nerd Font 圖示修補版
 cask "font-iosevka-nerd-font"           # Iosevka 窄版高密度等寬程式字體（含 Nerd Font）
 cask "font-iosevka-term-nerd-font"      # Iosevka 終端機專用最佳化等寬字體（含 Nerd Font）
+cask "font-iansui"                      # ButTaiwan 芫荽體（台灣手寫楷書風格開源繁中字體）
+cask "font-genyomin"                    # ButTaiwan 源樣明體（台灣傳統印刷風格開源明體）
+cask "font-gensenrounded"               # ButTaiwan 源泉圓體（台灣溫潤風格開源圓體）
+cask "font-gensekigothic"               # ButTaiwan 源石黑體（台灣復古現代開源黑體）
+cask "font-genyogothic"                 # ButTaiwan 源樣黑體（台灣標準字形開源黑體）
+cask "font-genwanmin"                   # ButTaiwan 源雲明體（台灣古典韻味開源明體）
+cask "font-genryumin"                   # ButTaiwan 源流明體（台灣現代修長開源明體）
 
 # ==============================================================================
 # [GLOBAL] 兩台共用的核心 GUI 應用程式
@@ -95,11 +110,16 @@ cask "font-iosevka-term-nerd-font"      # Iosevka 終端機專用最佳化等寬
 cask "bitwarden"                        # 跨平台開源密碼與 SSH 金鑰管理器
 cask "syncthing-app"                    # 去中心化點對點跨裝置檔案即時同步
 cask "localsend"                        # 跨平台區域網路免網路線高速傳檔（AirDrop 替代）
+cask "deskflow/tap/deskflow"            # 開源跨電腦鍵盤滑鼠共用工具（Synergy / Barrier 後繼）
+cask "rustdesk"                         # 開源跨平台高速遠端桌面控制工具
+cask "anydesk"                          # 輕量跨平台遠端桌面連線軟體
 cask "switchkey"                        # 依使用中 App 自動記憶並切換輸入法
 cask "switchhosts"                      # 快速切換與管理本機／遠端 Hosts 規則
 cask "openinterminal"                   # 從 Finder 工具列一鍵在目前路徑開啟終端機
 cask "apparency"                        # 檢視 macOS 應用程式簽章、權限與封裝結構
 cask "applite"                          # Homebrew Cask 圖形化應用程式商店與更新介面
+cask "pearcleaner"                      # 開源深度 App 卸載、孤兒殘留掃描與 Homebrew 視覺管理
+cask "grandperspective"                 # 開源磁碟空間佔用樹狀圖視覺化分析工具
 cask "mounty"                           # 啟用 macOS 原生 NTFS 外接硬碟讀寫掛載
 cask "keka"                             # macOS 輕量全能壓縮與解壓縮工具
 cask "aerial"                           # 開源 Apple TV 4K 空拍螢幕保護程式（含極簡時鐘）
@@ -114,6 +134,7 @@ cask "keyclu"                           # 長按修飾鍵即顯示目前 App 所
 cask "keycastr"                         # 錄影或簡報時在螢幕即時顯示按下的快捷鍵
 cask "netnewswire"                      # 原生輕量開源 RSS 閱讀器
 cask "calibre"                          # 電子書書庫管理、閱讀與格式轉檔工具
+cask "zotero"                           # 開源學術文獻收集、管理與引用書目工具
 cask "bigwig-club/brew/upic"            # 截圖與圖片快速上傳至自訂圖床工具
 
 # --- 開發、檔案與瀏覽 ---
@@ -136,6 +157,7 @@ cask "iina"                             # macOS 原生介面、基於 mpv 的現
 cask "losslesscut"                      # 不重新編碼的極速無損影片裁切與合併工具
 cask "handbrake-app"                    # 開源跨平台影片壓縮與格式轉檔圖形介面
 cask "aegisub"                          # 專業字幕時間軸校對與特效編輯器
+cask "audacity"                         # 開源跨平台多軌音訊錄製與後製編輯軟體
 cask "imageoptim"                       # macOS 經典開源拖放圖片無損壓縮工具（取代 Squash）
 cask "kodi"                             # 開源家庭劇院與影音媒體中心
 cask "qbittorrent"                      # 乾淨無廣告的開源 BT 下載用戶端
@@ -152,14 +174,24 @@ mas "Folder Preview", id: 1456957248    # 按空白鍵用 QuickLook 直接預覽
 if Hardware::CPU.arm?
   # --- 系統核心整合與終端 ---
   cask "vorssaint"                      # 全能模組化選單列工具箱（取代 17+ 獨立常駐小工具）
-  cask "jordanbaird-ice"                # 開源選單列圖示摺疊與隱藏管理（取代 Hidden Bar）
+  if MacOS.version >= :tahoe
+    cask "thaw"                         # 開源選單列圖示摺疊與隱藏管理（macOS 26 Tahoe 專用，Ice 活躍分支）
+  else
+    cask "jordanbaird-ice"              # 開源選單列圖示摺疊與隱藏管理（macOS 14–15 適用）
+  end
   cask "ghostty"                        # 新世代原生 GPU 加速極速終端機
   brew "batt"                           # Apple Silicon 開源電池充電上限控制（取代 AlDente）
   brew "yabai"                          # macOS 動態平鋪式視窗管理器（Tiling WM）
   brew "skhd"                           # 搭配 yabai 使用的輕量全域快捷鍵守護程式
+  cask "mist"                           # 開源 macOS 韌體與完整安裝映像檔下載工具
+  cask "openusage"                      # 開源 AI 訂閱與 Token 額度即時監控選單列工具
 
   # --- 容器、AI 與螢幕錄製 ---
   cask "orbstack"                       # 輕量極速 Docker 容器與 Linux 虛擬機（取代 Docker Desktop）
+  cask "claude"                         # Anthropic Claude 桌面版 AI 應用程式
+  cask "lm-studio"                      # 本機大語言模型下載、管理與推論圖形介面
+  cask "comfy"                          # 開源節點式本機 AI 影像與影音生成工作流介面（原 comfyui）
+  brew "llama.cpp"                      # 本機高效能大語言模型推論引擎與 CLI
   cask "openscreen"                     # 開源高質感螢幕錄製與自動縮放演示剪輯工具
   cask "snapzy"                         # 輕量螢幕截圖、錄影與快速標註分享工具
   cask "upscayl"                        # 本機端免費開源 AI 圖片無損放大工具
@@ -168,8 +200,10 @@ if Hardware::CPU.arm?
   # --- 瀏覽器 ---
   cask "brave-browser"                  # 內建廣告與追蹤器攔截的 Chromium 隱私瀏覽器
   cask "zen"                            # 開源垂直分頁與工作區隱私瀏覽器（Arc 替代）
+  cask "google-chrome"                  # Google Chrome 瀏覽器（網頁相容性測試與主力備援）
 
   # --- 設計與創意 ---
+  cask "ogdesign-eagle"                 # Eagle 設計圖片、素材與靈感庫整理管理工具
   cask "openpencil"                     # 開源 AI 原生向量介面設計工具（支援 .fig / Figma 替代）
   cask "onlook"                         # Apache-2.0 開源視覺化 React／Tailwind 網頁設計器（取代 Framer）
   cask "gimp"                           # 開源點陣圖影像編輯軟體（Photoshop 替代）
@@ -182,7 +216,6 @@ if Hardware::CPU.arm?
   cask "discord"                        # 社群、語音與開發者討論通訊軟體
   cask "telegram"                       # 跨平台雲端即時通訊軟體
   cask "steam"                          # Valve PC 遊戲平台與啟動器
-  cask "openemu@experimental"           # 整合多種經典懷舊遊戲主機的模擬器（實驗版）
   cask "spotify"                        # 串流音樂與 Podcast 播放平台
 
   # --- 其他工具 ---
@@ -226,6 +259,8 @@ end
 #   https://github.com/chung223/Presence（於 Releases 下載安裝）
 # - Concat（開源影片剪輯軟體，CapCut 替代品）：
 #   https://github.com/jub0t/Concat/releases（未公證，首次開啟若被阻擋請執行：xattr -dr com.apple.quarantine /Applications/Concat.app）
+# - RapidRAW（Rust/Tauri 打造的現代開源 RAW 修圖軟體，Lightroom / Darktable 替代品）：
+#   https://github.com/CyberTimon/RapidRAW/releases（下載 aarch64 .dmg 安裝）
 # - Tietie 貼貼（跨平台剪貼簿工具，含圖片 OCR 與數字鍵快貼；使用時請關閉 Vorssaint 剪貼簿模組）：
 #   專案頁：https://github.com/KLWSharpe/tietie
 #   macOS 一鍵安裝：curl -fsSL https://raw.githubusercontent.com/KLWSharpe/tietie/main/install.sh | bash
