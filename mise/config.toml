@@ -1,0 +1,12 @@
+# 全域 mise 多語言版本設定（由 script/install 連結至 ~/.config/mise/config.toml）
+# 執行 `mise install` 即可於新電腦自動安裝下列穩定版本
+
+[tools]
+python = "3.12"
+node = "lts"
+
+[settings]
+# 自動識別專案內的 .python-version / .nvmrc / .node-version / .ruby-version
+idiomatic_version_file_enable_tools = ["python", "node", "ruby"]
+# 專案有 uv 虛擬環境時自動整合啟用
+python.uv_venv_auto = true

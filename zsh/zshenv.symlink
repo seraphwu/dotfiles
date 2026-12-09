@@ -1,3 +1,2 @@
-if [ -e ~/.nvm ]; then
-  [[ -s ~/.nvm/nvm.sh ]] && . ~/.nvm/nvm.sh
-fi
+# 全域 Zsh 環境設定（每次啟動任何 zsh 皆會載入，請保持極簡以確保啟動速度）
+# 注意：原 nvm.sh 載入已移除，改由 ~/.zshrc 透過 mise 管理多語言環境

@@ -100,6 +100,19 @@ if [ -f "$DOTFILES_ROOT/ghostty/config" ]; then
 fi
 
 # -----------------------------------------------------------
+# 4d. mise 全域多語言版本設定連結
+# -----------------------------------------------------------
+if [ -f "$DOTFILES_ROOT/mise/config.toml" ]; then
+    echo "› Linking mise config..."
+    mkdir -p "$HOME/.config/mise"
+    if [ -f "$HOME/.config/mise/config.toml" ] && [ ! -L "$HOME/.config/mise/config.toml" ]; then
+        mv "$HOME/.config/mise/config.toml" "$HOME/.config/mise/config.toml.bak"
+    fi
+    ln -sf "$DOTFILES_ROOT/mise/config.toml" "$HOME/.config/mise/config.toml"
+    echo "🔗 mise config linked!"
+fi
+
+# -----------------------------------------------------------
 # 5. 執行其他子安裝腳本 (Sub-installers)
 # -----------------------------------------------------------
 # 同意 Xcode 授權
