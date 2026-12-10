@@ -1,8 +1,8 @@
 # 使用 brew bundle dump --describe --force --file="~/Brewfile" 可匯出含說明之清單
-# 架構：三段式分流
-#   1. [GLOBAL]        Apple Silicon 與 Intel 2013 共用（CLI、基礎字體、跨機 App）
-#   2. [APPLE SILICON] M 系列專用（以 Vorssaint 整合 17+ 系統小工具、OrbStack、OpenScreen 等）
-#   3. [INTEL 2013]    老機器專用（無法執行 Vorssaint / Ice，補回必備輕量單體工具）
+# 架構：Apple Silicon（M 系列）專用
+#   ※ Homebrew 已自 2026 年 9 月起將 Intel Mac（x86_64）降級為 Tier 3（停止提供預編譯 Bottles）
+#   ※ 2013 Intel Mac（OCLP）請改用 Xcode Command Line Tools（xcode-select --install）或 MacPorts，
+#      透過 ./script/bootstrap 僅共用 Zsh / Powerlevel10k / Git 等設定檔。
 
 tap "asmvik/formulae"                   # yabai 與 skhd 官方套件庫（原 koekeishiya/formulae）
 tap "bigwig-club/brew"                  # uPic 圖床工具第三方套件庫
@@ -13,7 +13,7 @@ tap "seraphwu/maple-gensen", "https://github.com/seraphwu/maple-mono-nf-gensen" 
 tap "skatkov/tap"                       # DevTUI 開發者工具箱官方套件庫
 
 # ==============================================================================
-# [GLOBAL] 核心 CLI 工具（兩台共用）
+# 核心 CLI 工具
 # ==============================================================================
 # --- 版本控制與開發工具 ---
 brew "git"                              # 分散式版本控制系統
@@ -27,6 +27,7 @@ brew "pnpm"                             # 高效能節省磁碟空間的 Node.js
 brew "sass/sass/sass"                   # Dart Sass CSS 預處理器
 brew "gemini-cli"                       # Google Gemini 命令列 AI 助理
 brew "hf"                               # Hugging Face 官方模型與資料集 CLI 工具
+brew "llama.cpp"                        # 本機高效能大語言模型推論引擎與 CLI
 cask "antigravity-cli"                  # Google Antigravity 命令列工具
 cask "skatkov/tap/devtui"               # 開發者多合一終端工具箱（編碼、格式轉換、雜湊等）
 
@@ -43,7 +44,7 @@ brew "superfile"                        # Go 開發的現代終端機檔案管�
 brew "helix"                            # 內建 LSP 與多重游標的輕量終端編輯器
 brew "jq"                               # 命令列 JSON 查詢與處理工具
 
-# --- Shell 與終端環境 ---
+# --- Shell、終端與系統服務 ---
 brew "bash"                             # 新版 GNU Bash Shell
 brew "zsh"                              # Z Shell（主力互動式 Shell）
 brew "tmux"                             # 終端機視窗分割與背景會話多工器
@@ -58,6 +59,9 @@ brew "trash", link: true                # 安全將檔案移至 macOS 垃圾桶�
 brew "m-cli"                            # macOS 系統設定與操作瑞士刀 CLI
 brew "duti"                             # 透過指令批次設定副檔名預設開啟程式
 brew "mas"                              # Mac App Store 命令列安裝與更新工具
+brew "batt"                             # Apple Silicon 開源電池充電上限控制（取代 AlDente）
+brew "yabai"                            # macOS 動態平鋪式視窗管理器（Tiling WM）
+brew "skhd"                             # 搭配 yabai 使用的輕量全域快捷鍵守護程式
 
 # --- 網路、同步與安全 ---
 brew "curlie"                           # 結合 curl 效能與 HTTPie 易用介面的 HTTP 用戶端
@@ -86,7 +90,7 @@ brew "sevenzip"                         # 7-Zip 高壓縮率歸檔與解壓縮 C
 brew "unar"                             # 萬用解壓縮 CLI（自動偵測並修正中文檔名亂碼）
 
 # ==============================================================================
-# [GLOBAL] 核心必裝字體（其餘大量字體請見 Brewfile.fonts）
+# 核心必裝字體（其餘大量字體請見 Brewfile.fonts）
 # ==============================================================================
 cask "seraphwu/maple-gensen/font-maple-mono-nf-gensen" # 楓泉等寬 月（Maple Mono NF + 台灣源泉圓體，2:1 等寬主力字體）
 cask "font-jetbrains-maple-mono-nf"     # JetBrains + Maple Mono 等寬合體程式字體（含 Nerd Font）
@@ -105,9 +109,17 @@ cask "font-genwanmin"                   # ButTaiwan 源雲明體（台灣古典�
 cask "font-genryumin"                   # ButTaiwan 源流明體（台灣現代修長開源明體）
 
 # ==============================================================================
-# [GLOBAL] 兩台共用的核心 GUI 應用程式
+# 核心 GUI 應用程式
 # ==============================================================================
-# --- 系統、安全與同步 ---
+# --- 系統整合、安全與同步 ---
+# Vorssaint 一套整合剪貼簿、視窗切換/排列、Dock 預覽、系統監控、滑鼠捲動、
+# 外接亮度、防休眠、取色器、截圖、靈動島與解除安裝器。
+cask "vorssaint"                        # 全能模組化選單列工具箱（取代 17+ 獨立常駐小工具）
+if MacOS.version >= :tahoe
+  cask "thaw"                           # 開源選單列圖示摺疊與隱藏管理（macOS 26 Tahoe 專用，Ice 活躍分支）
+else
+  cask "jordanbaird-ice"                # 開源選單列圖示摺疊與隱藏管理（macOS 14–15 適用）
+end
 cask "bitwarden"                        # 跨平台開源密碼與 SSH 金鑰管理器
 cask "syncthing-app"                    # 去中心化點對點跨裝置檔案即時同步
 cask "localsend"                        # 跨平台區域網路免網路線高速傳檔（AirDrop 替代）
@@ -121,6 +133,8 @@ cask "apparency"                        # 檢視 macOS 應用程式簽章、權�
 cask "applite"                          # Homebrew Cask 圖形化應用程式商店與更新介面
 cask "pearcleaner"                      # 開源深度 App 卸載、孤兒殘留掃描與 Homebrew 視覺管理
 cask "grandperspective"                 # 開源磁碟空間佔用樹狀圖視覺化分析工具
+cask "mist"                             # 開源 macOS 韌體與完整安裝映像檔下載工具
+cask "openusage"                        # 開源 AI 訂閱與 Token 額度即時監控選單列工具
 cask "mounty"                           # 啟用 macOS 原生 NTFS 外接硬碟讀寫掛載
 cask "keka"                             # macOS 輕量全能壓縮與解壓縮工具
 cask "aerial"                           # 開源 Apple TV 4K 空拍螢幕保護程式（含極簡時鐘）
@@ -137,8 +151,11 @@ cask "netnewswire"                      # 原生輕量開源 RSS 閱讀器
 cask "calibre"                          # 電子書書庫管理、閱讀與格式轉檔工具
 cask "zotero"                           # 開源學術文獻收集、管理與引用書目工具
 cask "bigwig-club/brew/upic"            # 截圖與圖片快速上傳至自訂圖床工具
+cask "stirling-pdf"                     # 本機端開源全能 PDF 合併、分割、轉檔與 OCR 工具箱
+cask "pronotes"                         # 為 Apple 備忘錄加入 Markdown 與指令面板的增強外掛
 
-# --- 開發、檔案與瀏覽 ---
+# --- 開發、終端與檔案 ---
+cask "ghostty"                          # 新世代原生 GPU 加速極速終端機
 cask "iterm2"                           # 功能完整的 macOS 主力終端機模擬器
 cask "visual-studio-code"               # Microsoft 主力程式碼編輯器與 IDE
 cask "zed"                              # Rust 打造的高效能現代程式碼編輯器
@@ -146,8 +163,34 @@ cask "coteditor"                        # macOS 原生極速開源純文字與�
 cask "meld"                             # 開源跨平台視覺化檔案／資料夾三向差異比對與合併工具
 cask "marta"                            # 原生極速雙欄檔案管理器
 cask "cyberduck"                        # 支援 FTP / SFTP / S3 / 雲端硬碟的檔案傳輸工具
-cask "tor-browser"                      # 透過洋蔥路由保護隱私的匿名瀏覽器
 cask "welly"                            # macOS 原生 BBS 連線軟體（PTT 等站台）
+
+# --- 容器、AI 與螢幕錄製 ---
+cask "orbstack"                         # 輕量極速 Docker 容器與 Linux 虛擬機（取代 Docker Desktop）
+cask "claude"                           # Anthropic Claude 桌面版 AI 應用程式
+cask "lm-studio"                        # 本機大語言模型下載、管理與推論圖形介面
+cask "comfy"                            # 開源節點式本機 AI 影像與影音生成工作流介面（原 comfyui）
+cask "openscreen"                       # 開源高質感螢幕錄製與自動縮放演示剪輯工具
+cask "snapzy"                           # 輕量螢幕截圖、錄影與快速標註分享工具
+cask "upscayl"                          # 本機端免費開源 AI 圖片無損放大工具
+cask "handy"                            # MIT 開源跨平台本機離線語音轉文字工具（取代 MacWhisper）
+
+# --- 瀏覽器 ---
+cask "brave-browser"                    # 內建廣告與追蹤器攔截的 Chromium 隱私瀏覽器
+cask "zen"                              # 開源垂直分頁與工作區隱私瀏覽器（Arc 替代）
+cask "google-chrome"                    # Google Chrome 瀏覽器（網頁相容性測試與主力備援）
+cask "microsoft-edge"                   # Microsoft Edge 瀏覽器（支援垂直分頁與工作區）
+cask "tor-browser"                      # 透過洋蔥路由保護隱私的匿名瀏覽器
+
+# --- 設計與創意 ---
+cask "ogdesign-eagle"                   # Eagle 設計圖片、素材與靈感庫整理管理工具
+cask "openpencil"                       # 開源 AI 原生向量介面設計工具（支援 .fig / Figma 替代）
+cask "onlook"                           # Apache-2.0 開源視覺化 React／Tailwind 網頁設計器（取代 Framer）
+cask "gimp"                             # 開源點陣圖影像編輯軟體（Photoshop 替代）
+cask "inkscape"                         # 開源 SVG 向量繪圖軟體（Illustrator 替代）
+cask "scribus"                          # 開源專業桌面出版與平面排版軟體
+cask "synfigstudio"                     # 開源 2D 向量骨骼動畫製作軟體
+cask "open-design"                      # 開源本機優先、支援 MCP 與 AI Agent 協作的設計工具
 
 # --- QuickLook 現代擴充（macOS 15+ 相容） ---
 cask "glance-chamburr", args: { no_quarantine: true }  # QuickLook 多格式預覽擴充（Markdown / JSON / 程式碼等）
@@ -163,94 +206,21 @@ cask "imageoptim"                       # macOS 經典開源拖放圖片無損�
 cask "kodi"                             # 開源家庭劇院與影音媒體中心
 cask "qbittorrent"                      # 乾淨無廣告的開源 BT 下載用戶端
 
-# --- 共用 Mac App Store ---
+# --- 通訊與娛樂 ---
+cask "discord"                          # 社群、語音與開發者討論通訊軟體
+cask "telegram"                         # 跨平台雲端即時通訊軟體
+cask "steam"                            # Valve PC 遊戲平台與啟動器
+cask "spotify"                          # 串流音樂與 Podcast 播放平台
+
+# --- Mac App Store ---
 mas "Anybox", id: 1449414000            # 跨裝置書籤、筆記與稍後閱讀整理庫
 mas "Folder Preview", id: 1456957248    # 按空白鍵用 QuickLook 直接預覽資料夾內部檔案
-
-# ==============================================================================
-# [APPLE SILICON] M 系列專用
-# 說明：安裝 Vorssaint 一套整合剪貼簿、視窗切換/排列、Dock 預覽、系統監控、
-#       滑鼠捲動、外接亮度、防休眠、取色器、截圖、靈動島與解除安裝器。
-# ==============================================================================
-if Hardware::CPU.arm?
-  # --- 系統核心整合與終端 ---
-  cask "vorssaint"                      # 全能模組化選單列工具箱（取代 17+ 獨立常駐小工具）
-  if MacOS.version >= :tahoe
-    cask "thaw"                         # 開源選單列圖示摺疊與隱藏管理（macOS 26 Tahoe 專用，Ice 活躍分支）
-  else
-    cask "jordanbaird-ice"              # 開源選單列圖示摺疊與隱藏管理（macOS 14–15 適用）
-  end
-  cask "ghostty"                        # 新世代原生 GPU 加速極速終端機
-  brew "batt"                           # Apple Silicon 開源電池充電上限控制（取代 AlDente）
-  brew "yabai"                          # macOS 動態平鋪式視窗管理器（Tiling WM）
-  brew "skhd"                           # 搭配 yabai 使用的輕量全域快捷鍵守護程式
-  cask "mist"                           # 開源 macOS 韌體與完整安裝映像檔下載工具
-  cask "openusage"                      # 開源 AI 訂閱與 Token 額度即時監控選單列工具
-
-  # --- 容器、AI 與螢幕錄製 ---
-  cask "orbstack"                       # 輕量極速 Docker 容器與 Linux 虛擬機（取代 Docker Desktop）
-  cask "claude"                         # Anthropic Claude 桌面版 AI 應用程式
-  cask "lm-studio"                      # 本機大語言模型下載、管理與推論圖形介面
-  cask "comfy"                          # 開源節點式本機 AI 影像與影音生成工作流介面（原 comfyui）
-  brew "llama.cpp"                      # 本機高效能大語言模型推論引擎與 CLI
-  cask "openscreen"                     # 開源高質感螢幕錄製與自動縮放演示剪輯工具
-  cask "snapzy"                         # 輕量螢幕截圖、錄影與快速標註分享工具
-  cask "upscayl"                        # 本機端免費開源 AI 圖片無損放大工具
-  cask "handy"                          # MIT 開源跨平台本機離線語音轉文字工具（取代 MacWhisper）
-
-  # --- 瀏覽器 ---
-  cask "brave-browser"                  # 內建廣告與追蹤器攔截的 Chromium 隱私瀏覽器
-  cask "zen"                            # 開源垂直分頁與工作區隱私瀏覽器（Arc 替代）
-  cask "google-chrome"                  # Google Chrome 瀏覽器（網頁相容性測試與主力備援）
-  cask "microsoft-edge"                 # Microsoft Edge 瀏覽器（支援垂直分頁與工作區）
-
-  # --- 設計與創意 ---
-  cask "ogdesign-eagle"                 # Eagle 設計圖片、素材與靈感庫整理管理工具
-  cask "openpencil"                     # 開源 AI 原生向量介面設計工具（支援 .fig / Figma 替代）
-  cask "onlook"                         # Apache-2.0 開源視覺化 React／Tailwind 網頁設計器（取代 Framer）
-  cask "gimp"                           # 開源點陣圖影像編輯軟體（Photoshop 替代）
-  cask "inkscape"                       # 開源 SVG 向量繪圖軟體（Illustrator 替代）
-  cask "scribus"                        # 開源專業桌面出版與平面排版軟體
-  cask "synfigstudio"                   # 開源 2D 向量骨骼動畫製作軟體
-  cask "open-design"                    # 開源本機優先、支援 MCP 與 AI Agent 協作的設計工具
-
-  # --- 通訊與娛樂 ---
-  cask "discord"                        # 社群、語音與開發者討論通訊軟體
-  cask "telegram"                       # 跨平台雲端即時通訊軟體
-  cask "steam"                          # Valve PC 遊戲平台與啟動器
-  cask "spotify"                        # 串流音樂與 Podcast 播放平台
-
-  # --- 其他工具 ---
-  cask "stirling-pdf"                   # 本機端開源全能 PDF 合併、分割、轉檔與 OCR 工具箱
-  cask "pronotes"                       # 為 Apple 備忘錄加入 Markdown 與指令面板的增強外掛
-
-  # --- M 系列 Mac App Store ---
-  mas "Keynote", id: 409183694          # Apple 原生簡報製作軟體
-  mas "Numbers", id: 409203825          # Apple 原生試算表軟體
-  mas "Pages", id: 409201541            # Apple 原生文書排版軟體
-  mas "Xcode", id: 497799835            # Apple 官方開發整合環境與 SDK
-  mas "Disk Speed Test", id: 425264550  # Blackmagic 硬碟與外接 SSD 讀寫測速工具
-  mas "簡放島", id: 1518425040          # 像素風習慣養成打卡與小島裝飾 App
-
-# ==============================================================================
-# [INTEL 2013 ONLY] 老機器專用輕量單體工具
-# 說明：Intel 機型無法安裝 Vorssaint / Ice，在此補回對應的輕量工具
-# ==============================================================================
-else
-  cask "hiddenbar"                      # 輕量選單列圖示摺疊隱藏工具
-  cask "alt-tab"                        # Windows 風格視窗縮圖預覽切換器
-  cask "maccy"                          # 極輕量本機剪貼簿歷史記錄工具
-  cask "mos"                            # 滑鼠平滑捲動與獨立反轉滾輪方向
-  cask "espanso"                        # Rust 開發的跨平台文字片段自動展開工具
-  cask "shottr"                         # 輕量高速螢幕截圖、捲動長截圖與 OCR 標註工具
-  cask "appcleaner"                     # 拖放解除安裝 App 並一併清除殘留設定檔
-  cask "aldente"                        # MacBook 電池充電上限限制與放電校準保養
-  cask "coconutbattery"                 # 檢視 MacBook 與 iOS 裝置電池健康度與循環次數
-  cask "macs-fan-control"               # 即時監控溫度並手動調整風扇轉速（老機器散熱必備）
-
-  mas "Magnet", id: 441258766           # 拖曳邊緣與快捷鍵分割視窗排版工具
-  mas "Amphetamine", id: 937984704      # 自訂條件防止 Mac 休眠與螢幕關閉
-end
+mas "Keynote", id: 409183694            # Apple 原生簡報製作軟體
+mas "Numbers", id: 409203825            # Apple 原生試算表軟體
+mas "Pages", id: 409201541              # Apple 原生文書排版軟體
+mas "Xcode", id: 497799835              # Apple 官方開發整合環境與 SDK
+mas "Disk Speed Test", id: 425264550    # Blackmagic 硬碟與外接 SSD 讀寫測速工具
+mas "簡放島", id: 1518425040            # 像素風習慣養成打卡與小島裝飾 App
 
 # ==============================================================================
 # [MANUAL] 需手動安裝／獨立腳本安裝清單（未收錄於 Homebrew 官方倉庫）

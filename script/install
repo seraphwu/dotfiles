@@ -11,20 +11,29 @@ DOTFILES_ROOT=$(pwd) # 取得當前絕對路徑，比寫死 $HOME/.dotfiles 更�
 echo "🚀 Starting Dotfiles Installation from: $DOTFILES_ROOT"
 
 # -----------------------------------------------------------
-# 1. 安裝核心軟體 (Core Software)
+# 1. 安裝核心軟體 (Core Software) - 依晶片架構自動分流
+#    - Apple Silicon (arm64): Homebrew (Brewfile + Brewfile.fonts)
+#    - Intel Mac (x86_64)   : MacPorts (-b 純預編譯) + 字體 + 輕量 GUI
 # -----------------------------------------------------------
-echo "› brew bundle (Core Software) | 安裝核心軟體"
-# 加入 --verbose 以便在舊機器上觀察進度
-brew bundle --verbose --file="Brewfile" || true
+if [[ "$(uname -m)" == "arm64" ]] && command -v brew >/dev/null 2>&1; then
+    echo "› brew bundle (Core Software) | 安裝核心軟體（Apple Silicon）"
+    brew bundle --verbose --file="Brewfile" || true
 
-# -----------------------------------------------------------
-# 2. 安裝字體 (Fonts) - 獨立處理
-# -----------------------------------------------------------
-if [ -f "Brewfile.fonts" ]; then
-    echo "› brew bundle (Fonts) | 安裝字體"
-    brew bundle --verbose --file="Brewfile.fonts" || true
+    # -----------------------------------------------------------
+    # 2. 安裝字體 (Fonts) - 獨立處理
+    # -----------------------------------------------------------
+    if [ -f "Brewfile.fonts" ]; then
+        echo "› brew bundle (Fonts) | 安裝字體"
+        brew bundle --verbose --file="Brewfile.fonts" || true
+    else
+        echo "› Warning: Brewfile.fonts not found, skipping fonts. | 找不到字體清單，跳過"
+    fi
+elif [[ "$(uname -m)" != "arm64" ]] && [ "$(uname)" = "Darwin" ] && [ -f "$DOTFILES_ROOT/intel/install-intel.sh" ]; then
+    echo "› Intel Mac detected ($(uname -m)) | 執行 intel/install-intel.sh（MacPorts + 字體 + 輕量 GUI）"
+    chmod +x "$DOTFILES_ROOT/intel/install-intel.sh"
+    "$DOTFILES_ROOT/intel/install-intel.sh" || true
 else
-    echo "› Warning: Brewfile.fonts not found, skipping fonts. | 找不到字體清單，跳過"
+    echo "› 未偵測到對應套件管理器，跳過軟體批次安裝。"
 fi
 
 # -----------------------------------------------------------
@@ -143,12 +152,14 @@ find . -name "install.sh" -not -path '*/.git/*' | while read installer; do
 done
 
 # -----------------------------------------------------------
-# 6. 安裝未收錄於 Homebrew 的 GitHub Releases App 與字體
+# 6. 安裝未收錄於 Homebrew 的 GitHub Releases App 與字體（僅 Apple Silicon）
 # -----------------------------------------------------------
-if [ "$(uname)" = "Darwin" ] && [ -f "$DOTFILES_ROOT/script/install-manual-apps.sh" ]; then
+if [ "$(uname)" = "Darwin" ] && [[ "$(uname -m)" == "arm64" ]] && [ -f "$DOTFILES_ROOT/script/install-manual-apps.sh" ]; then
     echo "› Installing non-Homebrew apps (RapidRAW / Presence / Concat / Tietie / Zev Hei TC)..."
     chmod +x "$DOTFILES_ROOT/script/install-manual-apps.sh"
     "$DOTFILES_ROOT/script/install-manual-apps.sh" || true
+elif [ "$(uname)" = "Darwin" ] && [[ "$(uname -m)" != "arm64" ]]; then
+    echo "› Intel Mac 已改由 intel/install-intel.sh 處理輕量 GUI 與字體，略過 Apple Silicon 手動腳本。"
 fi
 
 echo "› Done! | 安裝完成！"
@@ -177,13 +188,15 @@ else
     echo "ℹ️  [檢查] 尚未於 ~/Library/Fonts/ 偵測到 Maple Mono NF GenSen，請確認 brew bundle 是否安裝成功。"
 fi
 
-# 3. Apple Silicon 額外提醒
-if [[ $(uname -m) == 'arm64' ]]; then
+# 3. 依晶片架構顯示額外提醒
+if [[ "$(uname -m)" == "arm64" ]]; then
     echo "ℹ️  [Apple Silicon] 若需啟用 batt 充電上限：sudo brew services start batt && batt limit 80"
+    echo "ℹ️  [手動清單] ArcZip / Zev Hei TC 宙黑體 / Presence / Concat / RapidRAW / Tietie（詳見 README.md）"
+else
+    echo "ℹ️  [Intel Mac / MacPorts 模式] 日常更新指令："
+    echo "   👉 CLI 升級（純預編譯）：sudo port selfupdate && sudo port -b upgrade outdated"
+    echo "   👉 字體與輕量 GUI 升級：./intel/install-intel.sh --upgrade"
 fi
-
-# 4. 未收錄於 Homebrew 的手動安裝清單
-echo "ℹ️  [手動清單] ArcZip / Zev Hei TC 宙黑體 / Presence / Concat / Tietie（詳見 README.md）"
 
 echo "=================================================================="
 echo ""

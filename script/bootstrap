@@ -103,22 +103,20 @@ link_file () {
 }
 
 install_homebrew () {
+  if [ "$(uname -m)" != "arm64" ]; then
+    info "偵測到 Intel Mac ($(uname -m))：自動改採 MacPorts 全 CLI 安裝模式"
+    if [ -f "$DOTFILES_ROOT/intel/install-intel.sh" ]; then
+      chmod +x "$DOTFILES_ROOT/intel/install-intel.sh"
+      "$DOTFILES_ROOT/intel/install-intel.sh" macports || true
+    fi
+    return 0
+  fi
+
   echo "正為您安裝 Homebrew"
-  if test ! $(which brew)
+  if ! command -v brew >/dev/null 2>&1
   then
     echo "  Installing Homebrew for you..."
     NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" #from https://apple.stackexchange.com/questions/402546/install-brew-without-prompt-password
-    #/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-    # Install the correct homebrew for each OS type
-    #if test "$(uname)" = "Darwin"
-    #then
-    #  ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-    #elif test "$(expr substr $(uname -s) 1 5)" = "Linux"
-    #then
-    #  ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/linuxbrew/go/install)"
-    #fi
-
   fi
 }
 

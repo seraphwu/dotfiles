@@ -9,11 +9,16 @@ export ZSH=$HOME/.dotfiles
 # Set OS X defaults
 $ZSH/osx/set-defaults.sh
 
-# Upgrade homebrew
-echo "› brew update"
-brew update
-# comment @20230523 解決無法正常安裝 Brew
-# git -C $(brew --repository homebrew/core) checkout master
+# 依晶片架構更新套件管理器索引（Apple Silicon 走 Homebrew；Intel Mac 走 MacPorts）
+if [ "$(uname -m)" = "arm64" ] && command -v brew >/dev/null 2>&1; then
+  echo "› brew update"
+  brew update
+elif [ "$(uname -m)" != "arm64" ] && [ -x "/opt/local/bin/port" ]; then
+  echo "› sudo port selfupdate (Intel Mac / MacPorts)"
+  sudo /opt/local/bin/port selfupdate
+else
+  echo "› 略過套件索引更新（尚未安裝對應套件管理器）"
+fi
 
 # Install software
 echo "› $ZSH/script/install"

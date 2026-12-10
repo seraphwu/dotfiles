@@ -6,13 +6,16 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
 fi
 
 # ==============================================================================
-# 1. 基礎 PATH（自動相容 Apple Silicon 與 Intel Mac）
+# 1. 基礎 PATH（自動相容 Apple Silicon Homebrew 與 Intel MacPorts）
 # ==============================================================================
 if [[ -x "/opt/homebrew/bin/brew" ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 elif [[ -x "/usr/local/bin/brew" ]]; then
   eval "$(/usr/local/bin/brew shellenv)"
 fi
+
+# Intel Mac 若改用 MacPorts 時自動載入路徑
+[[ -d "/opt/local/bin" ]] && export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
 
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -22,24 +25,25 @@ export PATH="$HOME/.local/bin:$PATH"
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
 
-# 精簡外掛清單以加速啟動（已移除重複的 z / autojump 與不常使用的外掛）
+# 精簡外掛清單以加速啟動，並依本機實際已安裝工具動態載入（相容無 Homebrew 的 Intel Mac）
 plugins=(
   git
   zsh-autosuggestions
   zsh-wakatime
-  npm
   sudo
-  zsh-bat
   zsh-256color
   colorize
   cp
-  brew
   history
-  eza
-  fzf
   fabric
-  zsh-syntax-highlighting
 )
+command -v npm  >/dev/null 2>&1 && plugins+=(npm)
+command -v brew >/dev/null 2>&1 && plugins+=(brew)
+command -v bat  >/dev/null 2>&1 && plugins+=(zsh-bat)
+command -v eza  >/dev/null 2>&1 && plugins+=(eza)
+command -v fzf  >/dev/null 2>&1 && plugins+=(fzf)
+# zsh-syntax-highlighting 必須置於外掛陣列最後
+plugins+=(zsh-syntax-highlighting)
 
 source "$ZSH/oh-my-zsh.sh"
 
@@ -66,13 +70,19 @@ fi
 # Git
 alias gs="git status"
 
-# 以 eza 取代傳統 ls
-alias ls="eza --icons"
-alias ll="eza -l -g --icons"
-alias lt="eza --tree --icons -a -I '.git|__pycache__|.mypy_cache|.ipynb_checkpoints'"
+# 以 eza 取代傳統 ls（未安裝 eza 時自動降級為原生 ls，避免 Intel Mac 報錯）
+if command -v eza >/dev/null 2>&1; then
+  alias ls="eza --icons"
+  alias ll="eza -l -g --icons"
+  alias lt="eza --tree --icons -a -I '.git|__pycache__|.mypy_cache|.ipynb_checkpoints'"
+else
+  alias ll="ls -lahG"
+fi
 
-# 以 bat 預覽 fzf 搜尋結果
-alias fp="fzf --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+# 以 bat 預覽 fzf 搜尋結果（兩者皆存在時才啟用）
+if command -v fzf >/dev/null 2>&1 && command -v bat >/dev/null 2>&1; then
+  alias fp="fzf --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+fi
 
 # 自訂小工具快捷指令
 alias threads-dl-gui="/usr/bin/python3 $HOME/dev/threadsvideodl/threads_dl_gui.pyw"

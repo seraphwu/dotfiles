@@ -4,22 +4,22 @@
 
 # ---- macOS 專屬 ----
 [core]
-  pager = delta
+  # 若系統已安裝 git-delta 則自動啟用，否則降級回 less（相容未裝 Homebrew 的 Intel Mac）
+  pager = sh -c 'command -v delta >/dev/null 2>&1 && exec delta || exec less -FRX'
 [interactive]
-  diffFilter = delta --color-only
+  diffFilter = sh -c 'command -v delta >/dev/null 2>&1 && exec delta --color-only || exec cat'
 [credential]
-	helper = osxkeychain
+  helper = osxkeychain
 [diff]
-  tool = sourcetree
+  tool = meld
 [difftool]
   prompt = false
-[difftool "sourcetree"]
-  cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-  trustExitCode = false
+[difftool "meld"]
+  cmd = open -W -a Meld --args \"$LOCAL\" \"$REMOTE\"
 [merge]
-  tool = sourcetree
+  tool = meld
 [mergetool]
   keepBackup = false
-[mergetool "sourcetree"]
-  cmd = /Applications/SourceTree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
+[mergetool "meld"]
+  cmd = open -W -a Meld --args --auto-merge \"$LOCAL\" \"$BASE\" \"$REMOTE\" --output=\"$MERGED\"
   trustExitCode = true

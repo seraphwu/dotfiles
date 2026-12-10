@@ -7,7 +7,8 @@ Modified from [Amo Wu does dotfiles](https://github.com/amowu/dotfiles) & [Holma
 
 - **Cross-Platform**: 單一 Repo 同步管理雙平台設定。
 - **Infrastructure as Code**:
-  - **macOS**: 使用 `Brewfile` (核心) 與 `Brewfile.fonts` (字體) 管理軟體，`script/install` 自動化部署。
+  - **macOS (Apple Silicon)**: 使用 `Brewfile` (核心) 與 `Brewfile.fonts` (字體) 管理軟體，`script/install` 自動化部署。
+  - **macOS (Intel / OCLP)**: 因應 Homebrew 停止支援 Intel 預編譯，改用 `intel/ports.txt`（MacPorts 純預編譯 `-b` 模式）與 `intel/install-intel.sh` 全 CLI 自動部署。
   - **Windows**: 使用 `scoopfile.json` 管理軟體，`windows/install.ps1` 自動化部署。
 - **Security First**:
   - **SSH Strategy**: 採用 Bitwarden 管理私鑰，配合 `ssh-agent` 實現免密碼連線。
@@ -40,12 +41,16 @@ Modified from [Amo Wu does dotfiles](https://github.com/amowu/dotfiles) & [Holma
   │   └── scoopfile.json  # [Win] 軟體清單
   ├── p10k/               # [Mac] Powerlevel10k 提示字元設定
   │   └── p10k.zsh.symlink
+  ├── intel/              # [Mac Intel] Intel / OCLP 專屬方案（免 Homebrew）
+  │   ├── ports.txt       # [Mac Intel] MacPorts 精選輕量 CLI 清單
+  │   └── install-intel.sh # [Mac Intel] 全 CLI 安裝 MacPorts .pkg / CLI / 字體 / 輕量 GUI
   ├── script/             # [Mac] 安裝腳本
-  │   ├── bootstrap       # [Mac] 初始化與 Symlink
-  │   └── install         # [Mac] 軟體安裝 (Brewfile + Fonts)
+  │   ├── bootstrap       # [Mac] 初始化、套件管理器安裝與 Symlink（自動分流 arm64 / x86_64）
+  │   ├── install         # [Mac] 軟體安裝（arm64 跑 Brewfile；x86_64 跑 intel/install-intel.sh）
+  │   └── install-manual-apps.sh # [Mac Apple Silicon] 非 Homebrew 軟體自動安裝腳本
   ├── zsh/                # [Mac] Zsh 設定
-  ├── Brewfile            # [Mac] 核心軟體清單
-  ├── Brewfile.fonts      # [Mac] 字體清單 (獨立安裝)
+  ├── Brewfile            # [Mac Apple Silicon] 核心軟體清單
+  ├── Brewfile.fonts      # [Mac Apple Silicon] 字體清單 (獨立安裝)
   └── ...
 ```
 
@@ -73,7 +78,7 @@ scoop bucket add extras; scoop install bitwarden
 Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent; ssh-add $env:USERPROFILE\.ssh\id_ed25519
 ```
 
-**macOS (Terminal):**
+**macOS — Apple Silicon (Terminal):**
 ```bash
 # 1. 安裝 Homebrew
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -81,6 +86,16 @@ Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent; ssh-add $
 brew install --cask bitwarden
 # 3. 登入 Bitwarden，取出 SSH Key 並放入 ~/.ssh/，執行 chmod 600
 # 4. 加入 Agent
+ssh-add --apple-use-keychain ~/.ssh/id_ed25519
+```
+
+**macOS — Intel / OCLP (Terminal，免 Homebrew):**
+```bash
+# 1. 安裝 Apple 原生 Xcode Command Line Tools（取得預編譯 git）
+xcode-select --install
+# 2. 至 https://bitwarden.com/download/ 下載 macOS Intel 版 Bitwarden 還原 SSH Key 至 ~/.ssh/（chmod 600）
+#    （或先用 HTTPS clone：git clone https://github.com/seraphwu/dotfiles.git ~/.dotfiles）
+# 3. 加入 Agent
 ssh-add --apple-use-keychain ~/.ssh/id_ed25519
 ```
 
@@ -138,10 +153,10 @@ ssh-add --apple-use-keychain ~/.ssh/id_ed25519
     ```
 
 **腳本功能：**
-- **Bootstrap**: 建立 Symlinks (包含 `.ssh/config`)，設定 macOS Defaults。
+- **Bootstrap**: 依晶片架構自動安裝套件管理器（Apple Silicon 裝 Homebrew；Intel 透過 CLI 下載並靜默安裝對應版本的 MacPorts `.pkg`），建立 Symlinks (包含 `.ssh/config`)，設定 macOS Defaults。
 - **Install**:
-  1.  執行 `Brewfile` 安裝核心軟體。
-  2.  執行 `Brewfile.fonts` 安裝字體。
+  - **Apple Silicon (`arm64`)**：執行 `Brewfile`、`Brewfile.fonts` 與 `script/install-manual-apps.sh`。
+  - **Intel Mac (`x86_64`)**：自動執行 `intel/install-intel.sh`（MacPorts 純預編譯 `-b` 安裝 `intel/ports.txt` ＋ 楓泉等寬字體 ＋ 10 款輕量 GUI）。
 
 ---
 
@@ -182,18 +197,20 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 
 ---
 
-## 🍺 macOS 套件管理（Brewfile 三段式分流）
+## 🍺 macOS 套件管理（Apple Silicon Homebrew ＋ Intel MacPorts 全 CLI 方案）
 
-[Brewfile](./Brewfile) 針對 Apple Silicon 與 2013 Intel Mac 採用**三段式自動分流**，並以 GitHub 開源現代工具為主力：
+本 Repo 針對不同晶片架構自動分流套件管理策略：
 
-- **`[GLOBAL]`（兩台共用）**：核心 CLI（含 `mise`、`uv`、`zoxide`、`git-delta`、`yazi`、`superfile`、`herdr`、`mole`、`hf`、`caesiumclt`、`pandoc-crossref`）、**主力自製字體 `Maple Mono NF GenSen`（楓泉等寬 月）與 ButTaiwan 7 套臺灣繁體字體**，以及跨機核心 App（`bitwarden`、`obsidian`、`zotero`、`coteditor`、`meld`、`pearcleaner`、`grandperspective`、`imageoptim`、`aerial`、`deskflow`、`rustdesk`、`iina`、`losslesscut`、`audacity` 等）。
-- **`[APPLE SILICON]`（`Hardware::CPU.arm?`）**：安裝 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，依系統版本自動分流選單列管理（macOS 26 Tahoe 裝 **`thaw`**，macOS 15 及以下裝 **`jordanbaird-ice`**），並搭配 `ghostty`、`batt`、`mist`、`openusage`、`orbstack`、`claude`、`lm-studio`、`comfy`、`llama.cpp`、`openscreen`、`snapzy`、`handy`、`zen`、`google-chrome`、`microsoft-edge`、`ogdesign-eagle`、`openpencil`、`onlook` 等工具。
-- **`[INTEL 2013]`（`else`）**：因無法執行 `vorssaint` / `thaw` / `batt`，自動補回輕量單體組合（`hiddenbar`、`alt-tab`、`maccy`、`mos`、`espanso`、`shottr`、`appcleaner`、`aldente`、`coconutbattery`、`macs-fan-control`、`Magnet`、`Amphetamine`）。
-- **`Brewfile.fonts`**：額外擴充字體清單（含 `bpmf` 3 套注音字體、`font-tasa-*` 等）。
+### 1. Apple Silicon（M 系列）：`Brewfile`
+[Brewfile](./Brewfile) 為 **Apple Silicon 專用清單**，並以 GitHub 開源現代工具為主力：
+
+- **核心 CLI**：`mise`、`uv`、`zoxide`、`git-delta`、`yazi`、`superfile`、`herdr`、`mole`、`hf`、`llama.cpp`、`batt`、`yabai`、`skhd`、`caesiumclt`、`pandoc-crossref` 等。
+- **核心字體**：**主力自製字體 `Maple Mono NF GenSen`（楓泉等寬 月）與 ButTaiwan 7 套臺灣繁體字體**；其餘大量擴充字體收錄於 `Brewfile.fonts`（含 `bpmf` 3 套注音字體、`font-tasa-*` 等）。
+- **核心 GUI**：以 **`vorssaint`** 一套取代 17+ 獨立常駐小工具，依系統版本自動分流選單列管理（macOS 26 Tahoe 裝 **`thaw`**，macOS 15 及以下裝 **`jordanbaird-ice`**），並搭配 `ghostty`、`orbstack`、`bitwarden`、`obsidian`、`zotero`、`coteditor`、`meld`、`pearcleaner`、`grandperspective`、`mist`、`openusage`、`claude`、`lm-studio`、`comfy`、`openscreen`、`snapzy`、`handy`、`zen`、`google-chrome`、`microsoft-edge`、`ogdesign-eagle`、`openpencil`、`onlook`、`imageoptim`、`aerial`、`deskflow`、`rustdesk`、`iina`、`losslesscut`、`audacity` 等工具。
 - **字體與終端統一（跨 macOS / Windows）**：
   - 主力字體 [`Maple Mono NF GenSen`](https://github.com/seraphwu/maple-mono-nf-gensen) 已同時接入 macOS `Brewfile`（Tap）與 Windows `windows/install.ps1`（Scoop Bucket 無條件必裝）。
   - iTerm2、Ghostty（`ghostty/config`）與 Windows Terminal 已統一預設此字體；VS Code 維持由 GitHub Settings Sync 同步。
-- **非 Homebrew 軟體自動安裝腳本（`script/install-manual-apps.sh`）**：
+- **非 Homebrew 軟體自動安裝腳本（`script/install-manual-apps.sh`，Apple Silicon）**：
   - 由 `./script/install` 自動執行，亦可單獨呼叫安裝或更新 **RapidRAW**、**Presence**、**Concat**、**Tietie 貼貼**與 **Zev Hei TC 宙黑體**（自動下載最新 Release、掛載安裝至 `/Applications` 並解除未公證隔離）：
     ```zsh
     ./script/install-manual-apps.sh             # 安裝尚未安裝的項目
@@ -202,11 +219,11 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
     ```
   - **ArcZip**（僅透過官網分發）：由 [arczip.app](https://arczip.app) 手動下載 `.dmg` 安裝。
 - **Shell 與跨平台多語言環境（Zsh 優化 + 雙平台 `mise`）**：
-  - **macOS（`zsh/zshrc.symlink`）**：已啟用 **Powerlevel10k Instant Prompt**、**`mise`**（取代慢速的 `nvm`/`rbenv` 並避免與 Homebrew Python 3.15 衝突）與 **`zoxide`**（與 Windows 統一輸入 `z` 跳轉目錄）。
+  - **macOS（`zsh/zshrc.symlink`）**：已啟用 **Powerlevel10k Instant Prompt**、**`mise`**（取代慢速的 `nvm`/`rbenv` 並避免與 Homebrew Python 3.15 衝突）與 **`zoxide`**（與 Windows 統一輸入 `z` 跳轉目錄）；外掛與 `eza`/`bat`/`fzf` 別名皆依本機實際安裝狀態動態載入。
   - **Windows（`windows/Microsoft.PowerShell_profile.ps1` + `windows/install.ps1`）**：自動透過 Scoop 安裝並啟用 `mise`（`mise activate pwsh`）、將 `%LOCALAPPDATA%\mise\shims` 加入使用者 `PATH`，並自動執行 `mise install`。
   - **共用 `mise/config.toml`**：macOS 連結至 `~/.config/mise/config.toml`、Windows 連結至 `%LOCALAPPDATA%\mise\config.toml`，跨平台鎖定一致的穩定版 Python 3.12 與 Node LTS；Python 套件管理建議搭配 **`uv`**（`uv tool install` 裝全域工具、`uv venv` / `uv pip install` 管專案依賴，避免 PEP 668 報錯）。
   - **本機私密設定入口**：macOS 為 `~/.localrc`、Windows 為 `%USERPROFILE%\.powershell_local.ps1`（皆不納入 Git）。
-  - **Git Diff 增強**：macOS Git 已啟用 **`git-delta`**（並排語法高亮度 diff，設定於 `git/gitconfig.shared` 與 `git/gitconfig.symlink`）。
+  - **Git Diff 與比對工具**：macOS Git 已啟用 **`git-delta`**（並排語法高亮度 diff，未安裝時自動降級為 `less -FRX`）並以 **`meld`** 作為視覺化 diff / merge 工具（設定於 `git/gitconfig.shared` 與 `git/gitconfig.symlink`）。
 - **套用與清理預覽**：
   ```zsh
   brew bundle --file=~/.dotfiles/Brewfile
@@ -216,6 +233,25 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
   ```zsh
   sudo brew services start batt && batt limit 80
   ```
+
+### 2. Intel Mac（含 2013 OCLP）：`intel/` 全 CLI 方案（免 Homebrew）
+
+因應 Homebrew 自 **2026 年 9 月**起將 Intel macOS (`x86_64`) 降級為 Tier 3 並停止提供預編譯 Bottles（跑 `brew install` 會強制改從原始碼編譯而卡死或失敗），本 Repo 為 Intel Mac 建立完全獨立且**全程 CLI 自動化**的接班方案：
+
+- **無縫整合**：在 Intel Mac 上同樣直接執行 `./script/bootstrap`（或 `./script/install`），系統會自動偵測 `x86_64` 並切換至 `intel/install-intel.sh`；日常執行 `bin/dot` 亦會自動改跑 `sudo port selfupdate`。
+- **四段式全 CLI 自動部署（[`intel/install-intel.sh`](./intel/install-intel.sh)）**：
+  1. **MacPorts `.pkg` 全 CLI 安裝**：自動偵測 `sw_vers` 主版本號，向 `macports/macports-base` GitHub Releases 抓取對應系統版本的最新 `.pkg`，並以 `sudo installer -pkg ... -target /` 靜默安裝。
+  2. **純預編譯 CLI（[`intel/ports.txt`](./intel/ports.txt)）**：以 **`sudo port -b -N install`**（純二進位模式，絕不在老機器上從原始碼烤機編譯）安裝 17 個輕量主力 CLI（`git`、`git-delta`、`gh`、`lazygit`、`mise`、`uv`、`eza`、`bat`、`fd`、`ripgrep`、`fzf`、`zoxide`、`jq`、`tree`、`tmux`、`btop`、`unar`），與 Apple Silicon / Windows 工作流完全統一。
+  3. **主力字體直裝**：從 `seraphwu/maple-mono-nf-gensen` Releases 自動下載安裝 **Maple Mono NF GenSen（楓泉等寬 月）** 至 `~/Library/Fonts/`。
+  4. **2013 輕量 GUI 自動直裝**：從 GitHub Releases 自動抓裝 10 款支援 Universal / Intel 的輕量工具（`Hidden Bar`、`AltTab`、`Maccy`、`Mos`、`LocalSend`、`Keka`、`IINA`、`CotEditor`、`Obsidian`、`Bitwarden`），並於結束時列出其餘官網／App Store 選配連結（`Macs Fan Control`、`AppCleaner`、`Shottr`、`coconutBattery`、`iTerm2`、`Magnet`、`Amphetamine`）。
+- **單獨呼叫與測試指令**：
+  ```zsh
+  ./intel/install-intel.sh                  # 執行全部（MacPorts .pkg → CLI → 字體 → 輕量 GUI）
+  ./intel/install-intel.sh --dry-run        # 僅測試檢查版本與下載網址匹配（不實際下載安裝）
+  ./intel/install-intel.sh --upgrade        # 升級 MacPorts 套件（-b 模式）、字體與輕量 GUI
+  ./intel/install-intel.sh cli fonts        # 僅執行指定區塊（支援 macports / cli / fonts / apps）
+  ```
+- **排錯備忘（Sequoia + Xcode 16 CLT）**：若 MacPorts 偶爾因殘留舊 C++ 標頭檔報錯，執行 `sudo rm -rf /Library/Developer/CommandLineTools/usr/include/c++` 即可修復。
 
 ---
 
@@ -227,12 +263,18 @@ macOS（`p10k/p10k.zsh.symlink`）與 Windows（`windows/my-p10k.omp.json`）採
 - **更新清單**: 執行 `scoop export > ~/.dotfiles/windows/scoopfile.json` 並 Commit。
 - **修改設定**: 直接編輯 `~/.dotfiles/windows/Microsoft.PowerShell_profile.ps1`。
 
-### macOS
+### macOS (Apple Silicon)
 
 - **新增軟體**: `brew install <app>`
 - **更新清單**: 手動維護 `Brewfile` (核心) 或 `Brewfile.fonts` (字體)。
 - **修改設定**: 直接編輯 `~/.dotfiles/zsh/zshrc.symlink` 等檔案。
 - **備註（Mackup）**：macOS 14 以上因系統偏好設定快取機制限制，已自 `Brewfile` 移除 Mackup，設定檔統一由本 Dotfiles 倉庫管理。
+
+### macOS (Intel / OCLP)
+
+- **新增 CLI 工具**: `sudo port -b install <pkg>`，並同步補入 `intel/ports.txt`。
+- **更新全部 CLI（純預編譯）**: `sudo port selfupdate && sudo port -b upgrade outdated`。
+- **更新字體與輕量 GUI**: `./intel/install-intel.sh --upgrade`。
 
 ---
 

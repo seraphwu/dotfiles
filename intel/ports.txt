@@ -1,0 +1,33 @@
+# ==============================================================================
+# intel/ports.txt
+# 2013 Intel Mac（OCLP）專用 MacPorts 輕量 CLI 清單
+#
+# 說明：
+#   - Homebrew 自 2026 年 9 月起停止提供 Intel（x86_64）預編譯 Bottles，
+#     Intel Mac 改由 MacPorts 以純預編譯模式（sudo port -b -N install）安裝。
+#   - 本清單僅保留輕量且與 Apple Silicon / Windows 工作流統一的核心 CLI，
+#     避免老機器耗時編譯或負載過重。
+# ==============================================================================
+
+# --- 版本控制與多語言管理 ---
+git         # 分散式版本控制系統（新版）
+git-delta   # 支援語法高亮度與並排檢視的現代 Git Diff 分頁器
+gh          # GitHub 官方命令列工具
+lazygit     # 終端機互動式 Git 圖形介面
+mise        # 整合型多語言版本管理（與 Apple Silicon / Windows 共用 mise/config.toml）
+uv          # 極速 Python 套件與虛擬環境管理
+
+# --- 檔案搜尋、檢視與導航 ---
+eza         # 支援圖示與樹狀檢視的 ls 現代替代品
+bat         # 支援語法高亮度與 Git 狀態的 cat 現代替代品
+fd          # 快速且直覺的 find 現代替代品
+ripgrep     # 極速遞迴全文搜尋工具（grep 現代替代品）
+fzf         # 命令列通用模糊搜尋器
+zoxide      # 智慧目錄跳轉工具（與 Apple Silicon / Windows 統一）
+jq          # 命令列 JSON 查詢與處理工具
+tree        # 以樹狀結構列出資料夾內容
+
+# --- 終端多工、監控與解壓 ---
+tmux        # 終端機視窗分割與背景會話多工器
+btop        # 終端機即時系統資源監控面板
+unar        # 萬用解壓縮 CLI（自動偵測並修正中文檔名亂碼）
